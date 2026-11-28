@@ -77,6 +77,17 @@
 # prints nothing, so it is never compiled. Revisit if SQLite support is ever enabled, or drop
 # this once `sqlx` moves to a fixed `libsqlite3-sys`.
 #
+# RUSTSEC-2026-0594 — private (encrypted) cookie nonces can repeat in processes that fork, in
+# `cookie` 0.16 (fixed in 0.18.3). `cookie` 0.16.2 is pulled in by actix-web 4 (4.20.0 is the
+# latest 4.x and still requires `cookie` ^0.16); there is no fixed 0.16 release. The affected
+# functions are `PrivateJar::add` and `add_original`, which exist only with cookie's `private`
+# feature (actix-web's `secure-cookies`); `cargo tree -i cookie -e features --workspace
+# --all-features --target all` shows only `default` and `percent-encode`, so the private jar is
+# never compiled. The session and CSRF cookies in `rim_server/src/graphql_support.rs` are plain
+# cookies carrying opaque random tokens from `rim_auth/src/session_token.rs`, checked against a
+# stored hash, and the server never calls `fork()`. Revisit if anything enables `secure-cookies`
+# or cookie's `private` feature; remove once actix-web moves to `cookie` 0.18.3 or later.
+#
 # The two unmaintained entries are listed so that `--deny unmaintained` can be switched on
 # without failing on them; CI runs `cargo audit --deny unsound` today.
 [advisories]
@@ -91,4 +102,5 @@ ignore = [
     "RUSTSEC-2026-0173",
     "RUSTSEC-2026-0387",
     "RUSTSEC-2026-0459",
+    "RUSTSEC-2026-0594",
 ]
