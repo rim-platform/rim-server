@@ -30,6 +30,21 @@ tag `v<version>`, the version every crate in the workspace carries.
   Message events carry it as `message.posted_via`. `serverInfo.capabilities` lists
   `message_posted_via` (`docs/messaging.md`, `docs/command_model.md`,
   `docs/specs/agent-data-flow-v1.md`).
+### Security
+
+- `actix-http` 3.22.1 and `actix-web` 4.20.0 fix RUSTSEC-2026-0552 (a bare LF in chunked
+  trailers consuming pipelined requests or stalling the body), RUSTSEC-2026-0553 (malformed
+  quoted chunk extensions ending a request body early) and RUSTSEC-2026-0554 (partial requests
+  on a keep-alive connection getting past the request header timeout).
+- `lettre` 0.11.24 fixes RUSTSEC-2026-0560 to RUSTSEC-2026-0565 in outgoing email: forged SMTP
+  replies through STARTTLS response injection, SMTP command injection through missing
+  dot-stuffing, mail for a quoted local part going to another address, panics on a blank
+  `EHLO` line or a display name with CR or LF, and unbounded buffering of an SMTP reply.
+- `url` 2.5.9 fixes RUSTSEC-2026-0592 (stack overflow in `Url::origin()` on nested `blob:`
+  URLs). A server stays affected by these until it runs a release with these lines.
+- RUSTSEC-2026-0594 (`cookie` 0.16 private cookie nonces repeating after `fork()`) is listed as
+  not affecting the server in `.cargo/audit.toml`: actix-web 4 has no release on the fixed
+  `cookie` 0.18.3, but the server never builds the encrypted cookie jar and never forks.
 
 ## [0.0.11] - 2026-11-14
 
