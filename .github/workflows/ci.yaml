@@ -178,6 +178,14 @@ jobs:
       # with a justification and a removal condition) live in .cargo/audit.toml.
       - name: Cargo Audit
         run: cargo audit --deny unsound
+      # .cargo/audit.toml ignores RUSTSEC-2026-0620 for the 4.1.3 copy only; this fails on a
+      # 5.0.x copy, which the ignore would otherwise hide.
+      - name: curve25519-dalek 5.x on 5.1 or later
+        run: |
+          if grep -A1 '^name = "curve25519-dalek"$' Cargo.lock | grep -q '^version = "5\.0\.'; then
+            echo "::error::Cargo.lock has curve25519-dalek 5.0.x, affected by RUSTSEC-2026-0620"
+            exit 1
+          fi
 
   imagecheck:
     name: Image check

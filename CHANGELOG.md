@@ -45,6 +45,10 @@ tag `v<version>`, the version every crate in the workspace carries.
 - RUSTSEC-2026-0594 (`cookie` 0.16 private cookie nonces repeating after `fork()`) is listed as
   not affecting the server in `.cargo/audit.toml`: actix-web 4 has no release on the fixed
   `cookie` 0.18.3, but the server never builds the encrypted cookie jar and never forks.
+- `curve25519-dalek` 5.1.0 replaces 5.0.0 for RUSTSEC-2026-0620 (wrong results from scalar
+  multiplication in the AVX-512 backend). The 4.1.3 copy the MLS and OPAQUE crates pull in is
+  listed as not affecting the server in `.cargo/audit.toml`: in 4.1.3 that backend is compiled
+  only by a nightly compiler, and the server builds on stable Rust.
 
 ## [0.0.11] - 2026-11-14
 
