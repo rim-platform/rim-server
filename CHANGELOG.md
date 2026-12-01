@@ -21,6 +21,8 @@ tag `v<version>`, the version every crate in the workspace carries.
 
 ## [Unreleased]
 
+## [0.0.12] - 2026-12-01
+
 ### Added
 
 - A message an agent posted carries `Message.postedVia = AGENT` (`MessagePostedVia`), so clients
@@ -1409,7 +1411,8 @@ tag `v<version>`, the version every crate in the workspace carries.
   volumes a root Caddy wrote keep working. `docker compose cp` into a container now fails;
   `docs/self-hosting.md` shows how to pass a file in instead.
 
-[Unreleased]: https://github.com/rim-platform/rim-server/compare/v0.0.11...HEAD
+[Unreleased]: https://github.com/rim-platform/rim-server/compare/v0.0.12...HEAD
+[0.0.12]: https://github.com/rim-platform/rim-server/compare/v0.0.11...v0.0.12
 [0.0.11]: https://github.com/rim-platform/rim-server/compare/v0.0.10...v0.0.11
 [0.0.10]: https://github.com/rim-platform/rim-server/compare/v0.0.9...v0.0.10
 [0.0.9]: https://github.com/rim-platform/rim-server/compare/v0.0.8...v0.0.9
