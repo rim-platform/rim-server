@@ -10,12 +10,28 @@ no server is central. It is not a Discord, Slack or Matrix replacement; it is fo
 a workspace they can program and run themselves. `docs/vision.md` has the product principles and
 `ROADMAP.md` the direction.
 
+![RIM's Home in the web client: mentions, a channel with GitHub and Grafana bot posts, direct messages, unread conversations and quick actions on one page](https://rim-platform.org/assets/screenshots/home.webp)
+
 The documentation, rendered from this repository and `rim-ui`, is at
 [rim-platform.org](https://rim-platform.org).
 
 This repository is the server: Rust (edition 2024), Actix Web and async-graphql, SeaORM on
 PostgreSQL 17. The desktop and web clients (Tauri v2 and React) live in the separate `rim-ui`
 repository.
+
+## Try it
+
+- **In a browser:** [chat.rim-platform.org](https://chat.rim-platform.org), the public relay
+  with the RIM community workspace. No email needed. It is a test run: there is no promise that
+  it stays up, and none that it keeps your data (`docs/operations/relay-public.md`, "A first
+  test run").
+- **The desktop app** for Linux and Windows:
+  [rim-ui releases](https://github.com/rim-platform/rim-ui/releases/latest). Coding agents and
+  plugins that run programs need the desktop app.
+- **Your own server:** [Run your own server](#run-your-own-server) below.
+
+RIM is licensed under Apache-2.0 ([`LICENSE`](LICENSE)). It is an early pre-release, and nobody
+outside the project has reviewed its cryptography yet.
 
 ## What the server does
 
@@ -73,6 +89,37 @@ repository.
 Layering rules and their two documented exceptions are in `CLAUDE.md` and
 `docs/architecture.md`.
 
+## Run your own server
+
+`deploy/compose.yml` runs rim-server, PostgreSQL, the web client and Caddy on one domain, with
+the published images. Read `docs/self-hosting.md` before the first start: it covers DNS and
+HTTPS, verifying the images, the server recovery key, the first account, updates, backups and
+monitoring. On a Linux host with Docker (Compose v2.20 or later), ports 80 and 443 reachable
+from the internet and your domain's DNS records pointing at it, the path from a clone to the
+first account is below; `<version>` is the release you run, and `RIM_VERSION` in `deploy/.env`
+names the same one.
+
+```sh
+git clone https://github.com/rim-platform/rim-server.git
+cd rim-server
+git checkout v<version>
+
+cp deploy/.env.example deploy/.env
+chmod 600 deploy/.env
+sed -i "s|^POSTGRES_PASSWORD=.*|POSTGRES_PASSWORD=$(openssl rand -base64 32 | tr -d '/+=')|" deploy/.env
+$EDITOR deploy/.env          # RIM_VERSION, RIM_WEB_VERSION, RIM_DOMAIN, and SMTP for invites
+
+alias dc='docker compose -f deploy/compose.yml'
+dc config >/dev/null && echo ok
+dc up -d
+
+# A single-use signup link for your own account, on your domain
+dc exec rim /app/rim-server invite create --public-url https://rim.example.org
+```
+
+Open the link it prints and sign up. A public relay adds `deploy/compose.relay.yml`
+(`deploy/README.md`).
+
 ## Quickstart (local development)
 
 Prerequisites: Rust (the version is pinned in `rust-toolchain.toml`) and Docker or a local
@@ -100,11 +147,6 @@ creates the server key and the franking key file in `RIM_DATA_DIR`, and writes a
 key file there to move offline. The packaged desktop app is accepted from any server; a client
 served from another web origin, such as the rim-ui dev server, needs `RIM_CORS_ALLOWED_ORIGIN`.
 Without `RIM_SMTP_*` email is logged (recipient and subject) instead of sent.
-
-To deploy a server, follow `docs/self-hosting.md`: `deploy/compose.yml` runs rim-server,
-PostgreSQL, the web client and Caddy on one domain, and covers the recovery key, the first
-account, updates, backups and monitoring. A public relay adds `deploy/compose.relay.yml`
-(`deploy/README.md`).
 
 ## Command line
 
