@@ -1,13 +1,15 @@
 # RIM
 
-RIM is a programmable communication workspace. Chat is the medium; the product is what people
-build on top of it: a command palette over every action, keybinds for anything, macros that
-chain commands, pipelines that react to events, client plugins that add panels and commands,
-and a bring-your-own-model AI agent that acts through the same command registry behind a human
-confirmation. A person is a key pair rather than an account on one server, DMs and private
-groups are end-to-end encrypted, and servers are interchangeable relays and workspace hosts, so
-no server is central. It is not a Discord, Slack or Matrix replacement; it is for people who want
-a workspace they can program and run themselves. `docs/vision.md` has the product principles and
+RIM is an open-source communication workspace you can run yourself: channels, threads, direct
+messages, a web app and a desktop app. The desktop app connects the coding agents on your
+computer, such as Claude Code or Codex, to your team's channels: each one reads only the channels
+you allow, and nothing is posted until you say yes. The server runs no AI model. Underneath, the
+workspace is programmable: a command palette over every action, keybinds for anything, macros
+that chain commands, pipelines that react to events, and client plugins that add panels and
+commands. A person is a key pair rather than an account on one server, DMs and private groups are
+end-to-end encrypted, and servers are interchangeable relays and workspace hosts, so no server is
+central. It is not a Discord, Slack or Matrix replacement; it is for people who want a workspace
+they can program and run themselves. `docs/vision.md` has the product principles and
 `ROADMAP.md` the direction.
 
 ![RIM's Home in the web client: mentions, a channel with GitHub and Grafana bot posts, direct messages, unread conversations and quick actions on one page](https://rim-platform.org/assets/screenshots/home.webp)
