@@ -18,7 +18,8 @@ To look at RIM before you have a domain, follow the steps below with `RIM_DOMAIN
 `deploy/.env`. No DNS records and no open ports are needed. Caddy then signs the certificate
 itself, so the browser warns that the connection is not private; accept the warning for
 `https://localhost`. Leave SMTP unset. When ports 80 and 443 are taken, set `RIM_HTTP_PORT` and
-`RIM_HTTPS_PORT` to free ports and `RIM_PUBLIC_BASE_URL` to `https://localhost:<https port>`.
+`RIM_HTTPS_PORT` to free ports and `RIM_PUBLIC_BASE_URL` to `https://localhost:<https port>`, and
+open that address: plain http on another port redirects to `https://localhost` without the port.
 
 Such a server is for a look on one computer: other computers and other RIM servers cannot reach
 it. For a team, use a real domain.
@@ -28,7 +29,7 @@ it. For a team, use a real domain.
 1. A Linux host with Docker (Compose v2.20 or later), ports 80 and 443 reachable from the
    internet, and DNS `A`/`AAAA` records of your domain pointing at it. Caddy gets the
    certificate from Let's Encrypt on the first request. At idle the stack holds about 1 GB of
-   memory, most of it the content check service ("[Content check](#content-check)"), and the
+   memory, most of it the content check service ([Content check](#content-check)), and the
    images take about 1.5 GB of disk.
 2. This repository at the release you run. The compose files, the Caddyfile and the backup
    scripts come from the checkout; the images are pulled:
