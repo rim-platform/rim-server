@@ -21,6 +21,11 @@ tag `v<version>`, the version every crate in the workspace carries.
 
 ## [Unreleased]
 
+### Changed
+
+- Self-hosting page: how to try a server on your own computer, how the first account becomes an
+  operator, what memory and disk a server needs, and which cosign verifies the images.
+
 ## [0.0.12] - 2026-12-01
 
 ### Added
