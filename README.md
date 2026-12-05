@@ -109,18 +109,19 @@ git checkout v<version>
 cp deploy/.env.example deploy/.env
 chmod 600 deploy/.env
 sed -i "s|^POSTGRES_PASSWORD=.*|POSTGRES_PASSWORD=$(openssl rand -base64 32 | tr -d '/+=')|" deploy/.env
-$EDITOR deploy/.env          # RIM_VERSION, RIM_WEB_VERSION, RIM_DOMAIN, and SMTP for invites
+$EDITOR deploy/.env          # RIM_VERSION, RIM_WEB_VERSION and RIM_DOMAIN; SMTP is optional
 
 alias dc='docker compose -f deploy/compose.yml'
 dc config >/dev/null && echo ok
 dc up -d
 
 # A single-use signup link for your own account, on your domain
-dc exec rim /app/rim-server invite create --public-url https://rim.example.org
+dc exec rim /app/rim-server invite create
 ```
 
 Open the link it prints and sign up. A public relay adds `deploy/compose.relay.yml`
-(`deploy/README.md`).
+(`deploy/README.md`). To try it on your own computer first, without a domain, see
+[Trying it on your own computer](docs/self-hosting.md#trying-it-on-your-own-computer).
 
 ## Quickstart (local development)
 

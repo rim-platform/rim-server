@@ -12,13 +12,24 @@ Caddyfile only if the domain must go back to plain http.
 A public relay is the same file with `deploy/compose.relay.yml` on top;
 [Run your own relay](../deploy/README.md#deploying-a-public-relay) covers it.
 
-Everything marked **FILL** is the operator's choice, recorded here once made.
+## Trying it on your own computer
+
+To look at RIM before you have a domain, follow the steps below with `RIM_DOMAIN=localhost` in
+`deploy/.env`. No DNS records and no open ports are needed. Caddy then signs the certificate
+itself, so the browser warns that the connection is not private; accept the warning for
+`https://localhost`. Leave SMTP unset. When ports 80 and 443 are taken, set `RIM_HTTP_PORT` and
+`RIM_HTTPS_PORT` to free ports and `RIM_PUBLIC_BASE_URL` to `https://localhost:<https port>`.
+
+Such a server is for a look on one computer: other computers and other RIM servers cannot reach
+it. For a team, use a real domain.
 
 ## Before the first start
 
 1. A Linux host with Docker (Compose v2.20 or later), ports 80 and 443 reachable from the
    internet, and DNS `A`/`AAAA` records of your domain pointing at it. Caddy gets the
-   certificate from Let's Encrypt on the first request.
+   certificate from Let's Encrypt on the first request. At idle the stack holds about 1 GB of
+   memory, most of it the content check service ("[Content check](#content-check)"), and the
+   images take about 1.5 GB of disk.
 2. This repository at the release you run. The compose files, the Caddyfile and the backup
    scripts come from the checkout; the images are pulled:
 
@@ -31,8 +42,9 @@ Everything marked **FILL** is the operator's choice, recorded here once made.
    The compose files run `ghcr.io/rim-platform/rim-server` at `RIM_VERSION` from
    `deploy/.env`; set it to the same `<version>`. Left unset it is `latest`, which moves with
    every release. The web client, `ghcr.io/rim-platform/rim-web`, is rim-ui's release and is
-   versioned on its own: set `RIM_WEB_VERSION` to a rim-ui release, such as its latest (unset,
-   it is `RIM_VERSION`). To build both images on the host instead, check out rim-ui next to
+   versioned on its own: set `RIM_WEB_VERSION` to a rim-ui release, such as
+   [its latest](https://github.com/rim-platform/rim-ui/releases/latest) (unset, it is
+   `RIM_VERSION`). To build both images on the host instead, check out rim-ui next to
    this repository and add `-f deploy/compose.dev.yml` to every compose command (the alias
    below) with `up --build`.
 3. `deploy/.env` from the example, filled in:
@@ -41,10 +53,11 @@ Everything marked **FILL** is the operator's choice, recorded here once made.
    cp deploy/.env.example deploy/.env
    chmod 600 deploy/.env
    sed -i "s|^POSTGRES_PASSWORD=.*|POSTGRES_PASSWORD=$(openssl rand -base64 32 | tr -d '/+=')|" deploy/.env
-   $EDITOR deploy/.env          # RIM_VERSION, RIM_WEB_VERSION, RIM_DOMAIN, and SMTP for invites
+   $EDITOR deploy/.env          # RIM_VERSION, RIM_WEB_VERSION and RIM_DOMAIN; SMTP is optional
    ```
 
-   Every variable the compose files read is in `.env.example` with what it does. Without
+   Every variable the compose files read is in `.env.example` with what it does. Without SMTP
+   the server only logs mail, and invites are links you hand over yourself. Without
    `POSTGRES_PASSWORD` or `RIM_DOMAIN` every compose command stops and names the variable.
 4. Check the configuration:
 
@@ -59,7 +72,11 @@ The commands below use that alias, from the repository root.
 
 The release workflows sign every image with [cosign](https://docs.sigstore.dev) keyless. The
 certificate names the repository's release workflow and the tag it ran for, so an image built or
-signed anywhere else does not verify. Before the first start and after every upgrade:
+signed anywhere else does not verify.
+
+Use a current cosign: version 2.4.1 prints `Error: no signatures found` for these images although
+they are signed, and versions 2.6.6 and 3.0.2 verify them. Before the first start and after
+every upgrade:
 
 ```sh
 v=0.0.1                                      # your RIM_VERSION
@@ -173,18 +190,31 @@ Signups are invite-only by default. Issue a single-use link for your own account
 7 days (`--expires-in-days` changes that):
 
 ```sh
-dc exec rim /app/rim-server invite create --public-url https://rim.example.org
+dc exec rim /app/rim-server invite create
 ```
+
+The link is built on `RIM_PUBLIC_BASE_URL`, which `deploy/compose.yml` sets to
+`https://<RIM_DOMAIN>` unless `deploy/.env` sets it; `--public-url <url>` overrides it.
 
 `--email you@example.org` binds the link to that address: the account that signs up with it
 gets that address. It does not keep others out: whoever holds the link can sign up with it and
 get the address. Hand the link only to the person it is for.
 
-Open the link it prints (`https://rim.example.org/join/…`) and sign up. For other people, a link
-for up to 50 signups that lasts up to 30 days:
+Open the link it prints (`https://<your domain>/join/…`) and sign up.
+
+That account is an ordinary one. To let it run the instance, grant it the operator role:
 
 ```sh
-dc exec rim /app/rim-server invite create --max-uses 10 --expires-in-days 7 --public-url https://rim.example.org
+dc exec rim /app/rim-server operator grant <username>
+```
+
+An operator handles the abuse reports, principal blocks and IP blocks from the app (`docs/api.md`,
+"Instance moderation"), and is never held back by probation (`RIM_PROBATION_HOURS`, below).
+
+For other people, a link for up to 50 signups that lasts up to 30 days:
+
+```sh
+dc exec rim /app/rim-server invite create --max-uses 10 --expires-in-days 7
 dc exec rim /app/rim-server invite list
 dc exec rim /app/rim-server invite revoke <id>
 ```
@@ -272,9 +302,10 @@ succeeded fetches it at the end. Point it at a check that expects one ping a day
 healthchecks.io check, and a night without a backup raises an alert. A failed ping is logged as a
 warning and the backup still succeeds; a URL that is not https stops the script before it starts.
 
-**Where copies go.** Off the host, encrypted: **FILL** the destination (object storage, another
-machine) and how long copies are kept. The archive holds the server's private key and every
-user's data; treat it like the host itself.
+**Where copies go.** Off the host, encrypted. Choose the destination (object storage, another
+machine) and how long copies are kept, and write both down where the next operator will find
+them. The archive holds the server's private key and every user's data; treat it like the host
+itself.
 
 ### Restore
 
@@ -308,7 +339,7 @@ deploy/restore-drill.sh backups/rim-backup-rim-20261010T031500Z.tar
 
 Run it after the first backup, every quarter, and after changing the backup setup. Compare the
 server id and key seq with `dc exec rim /app/rim-server server-key show` and the row counts with
-production's. Record each drill: **FILL** where.
+production's. Keep a record of each drill: the date, the archive and what you compared.
 
 ## Monitoring
 
