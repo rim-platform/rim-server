@@ -1,16 +1,18 @@
 # RIM
 
-RIM is an open-source communication workspace you can run yourself: channels, threads, direct
-messages, a web app and a desktop app. The desktop app connects the coding agents on your
-computer, such as Claude Code or Codex, to your team's channels: each one reads only the channels
-you allow, and nothing is posted until you say yes. The server runs no AI model. Underneath, the
-workspace is programmable: a command palette over every action, keybinds for anything, macros
-that chain commands, pipelines that react to events, and client plugins that add panels and
-commands. A person is a key pair rather than an account on one server, DMs and private groups are
-end-to-end encrypted, and servers are interchangeable relays and workspace hosts, so no server is
-central. It is not a Discord, Slack or Matrix replacement; it is for people who want a workspace
-they can program and run themselves. `docs/vision.md` has the product principles and
-`ROADMAP.md` the direction.
+RIM is an open-source communication workspace you can run yourself, built so your coding agent
+can work with the context your team already shared. Your team talks in channels, threads and
+direct messages, in a web app or a desktop app. When a conversation turns into work, the desktop
+app hands it to a coding agent on your computer, such as Claude Code or Codex: it reads only the
+channels you allow, works in your project, and nothing it writes is posted until you say yes. The
+server runs no AI model, and agents stay optional: RIM is a complete team chat without them.
+Underneath, the workspace is programmable: a command palette over every action, keybinds for
+anything, macros that chain commands, pipelines that react to events, and client plugins that add
+panels and commands. A person is a key pair rather than an account on one server, DMs and private
+groups are end-to-end encrypted, and servers are interchangeable relays and workspace hosts, so no
+server is central. It is not a Discord, Slack or Matrix replacement; it is for small teams who want
+their conversations and their coding agents in one place they control. `docs/vision.md` has the
+product principles and `ROADMAP.md` the direction.
 
 ![RIM's Home in the web client: mentions, a channel with GitHub and Grafana bot posts, direct messages, unread conversations and quick actions on one page](https://rim-platform.org/assets/screenshots/home.webp)
 
