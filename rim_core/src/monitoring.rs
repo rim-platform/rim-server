@@ -4,12 +4,17 @@ use mockall::automock;
 
 use crate::repository::error::RepoResult;
 
-/// Current local accounts and distinct authenticated accounts in rolling windows.
+/// Current local accounts, distinct authenticated accounts in rolling windows, and workspaces by
+/// member count.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct UsageStats {
     pub registered_accounts: i64,
     pub active_24h: i64,
     pub active_7d: i64,
+    /// Workspaces with at most one member, the direct space excluded.
+    pub workspaces_solo: i64,
+    /// Workspaces with two or more members, the direct space excluded.
+    pub workspaces_shared: i64,
 }
 
 /// Pending recipient rows and their outstanding device deliveries.

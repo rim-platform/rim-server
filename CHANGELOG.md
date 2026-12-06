@@ -21,6 +21,11 @@ tag `v<version>`, the version every crate in the workspace carries.
 
 ## [Unreleased]
 
+### Added
+
+- `rim_workspaces` gauge: the workspaces this server hosts, `size="solo"` (at most one member)
+  and `size="shared"` (two or more), the direct space excluded (`docs/operations/metrics.md`).
+
 ### Changed
 
 - Self-hosting page: how to try a server on your own computer, how the first account becomes an
