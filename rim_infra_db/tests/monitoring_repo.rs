@@ -8,16 +8,21 @@ use uuid::Uuid;
 
 use rim_core::auth::model::NewSession;
 use rim_core::auth::repository::SessionRepository;
+use rim_core::host::repository::HostRepository;
 use rim_core::key_identity::model::{DeviceKey, NewDeviceKey};
 use rim_core::key_identity::repository::KeyIdentityRepository;
 use rim_core::monitoring::MonitoringRepository;
 use rim_core::relay::model::{DmRequestStatus, NewDmRequest, NewRelayEnvelope, NewRelayItem};
 use rim_core::relay::repository::RelayRepository;
+use rim_core::server_member::model::ServerMemberRole;
+use rim_core::server_member::repository::ServerMemberRepository;
 use rim_core::user::model::UserId;
 use rim_infra_db::DbHandle;
+use rim_infra_db::sea_orm_impl::host::SeaOrmHostRepository;
 use rim_infra_db::sea_orm_impl::key_identity::SeaOrmKeyIdentityRepository;
 use rim_infra_db::sea_orm_impl::monitoring::SeaOrmMonitoringRepository;
 use rim_infra_db::sea_orm_impl::relay::SeaOrmRelayRepository;
+use rim_infra_db::sea_orm_impl::server_member::SeaOrmServerMemberRepository;
 use rim_infra_db::sea_orm_impl::session::SeaOrmSessionRepository;
 
 async fn execute(db: &DbHandle, sql: &str, values: Vec<sea_orm::Value>) {
@@ -125,6 +130,44 @@ async fn activity_survives_session_removal_and_is_throttled_and_local_only() {
         (stats.registered_accounts, stats.active_24h, stats.active_7d),
         (2, 1, 2)
     );
+}
+
+#[tokio::test]
+async fn workspaces_are_counted_by_members_without_the_direct_space() {
+    let ctx = support::TestCtx::new().await;
+    let members = SeaOrmServerMemberRepository::new(ctx.db.clone());
+    let alice = ctx.create_user("workspaces_alice").await.id;
+    let bob = ctx.create_user("workspaces_bob").await.id;
+    let direct = SeaOrmHostRepository::new(ctx.db.clone())
+        .ensure_direct_space("Direct messages")
+        .await
+        .unwrap();
+    for user in [alice, bob] {
+        members
+            .add_member(direct, user, ServerMemberRole::Guest)
+            .await
+            .unwrap();
+    }
+    let solo = ctx.create_server("solo").await.id;
+    members
+        .add_member(solo, alice, ServerMemberRole::Owner)
+        .await
+        .unwrap();
+    ctx.create_server("empty").await;
+    let shared = ctx.create_server("shared").await.id;
+    members
+        .add_member(shared, alice, ServerMemberRole::Owner)
+        .await
+        .unwrap();
+    members
+        .add_member(shared, bob, ServerMemberRole::Guest)
+        .await
+        .unwrap();
+    let stats = SeaOrmMonitoringRepository::new(ctx.db.clone())
+        .usage_stats()
+        .await
+        .unwrap();
+    assert_eq!((stats.workspaces_solo, stats.workspaces_shared), (2, 1));
 }
 
 #[tokio::test]

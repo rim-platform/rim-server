@@ -101,6 +101,7 @@ ids, message contents, raw paths, GraphQL aliases or client-chosen operation nam
 | `rim_registered_accounts` | gauge | | Current local accounts, excluding remote identities and deleted accounts. |
 | `rim_registrations_total` | counter | | Successful local registrations since this process started. |
 | `rim_active_users` | gauge | `window` | Distinct local accounts with authenticated application activity in the last `24h` or `7d`. |
+| `rim_workspaces` | gauge | `size` | Workspaces on this server: `solo` has at most one member, `shared` two or more. The direct space is not counted. |
 
 Registered accounts are accounts, not verified individual people. Activity means a successfully
 authenticated session request; it can include background synchronization and does not prove
@@ -108,6 +109,10 @@ that a person is reading. Heartbeats on an already-open socket do not refresh th
 themselves. A persistent last-activity timestamp survives session removal and process restarts;
 writes are throttled to once per five minutes per user, so window boundaries can lag by that
 much. The gauge is sampled from the database rather than summing session or per-process counts.
+
+Workspaces are counted from the database with the account gauges. A member is any account in the
+workspace, local or from another server; the sum of both sizes is every workspace this server
+hosts. Names, ids and member lists never reach a metric.
 
 ### Messages
 

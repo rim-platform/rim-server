@@ -15,6 +15,10 @@ pub fn describe() {
             "Distinct local accounts with authenticated API activity, by rolling window.",
         ),
         (
+            "rim_workspaces",
+            "Workspaces by member count, the direct space excluded.",
+        ),
+        (
             "rim_relay_pending_items",
             "Unexpired unheld recipient items awaiting at least one eligible device acknowledgement.",
         ),
@@ -95,7 +99,7 @@ pub fn sample_outcome(sample: &'static str, success: bool) {
     }
 }
 
-/// Set local account and activity gauges after a successful aggregate read.
+/// Set local account, activity and workspace gauges after a successful aggregate read.
 ///
 /// # Errors
 /// Propagates repository read errors without replacing previous values.
@@ -104,6 +108,8 @@ pub async fn sample_usage(repo: &dyn MonitoringRepository) -> RepoResult<()> {
     gauge!("rim_registered_accounts").set(stats.registered_accounts.max(0) as f64);
     gauge!("rim_active_users", "window" => "24h").set(stats.active_24h.max(0) as f64);
     gauge!("rim_active_users", "window" => "7d").set(stats.active_7d.max(0) as f64);
+    gauge!("rim_workspaces", "size" => "solo").set(stats.workspaces_solo.max(0) as f64);
+    gauge!("rim_workspaces", "size" => "shared").set(stats.workspaces_shared.max(0) as f64);
     Ok(())
 }
 
@@ -147,6 +153,8 @@ mod tests {
                     registered_accounts: 3,
                     active_24h: 1,
                     active_7d: 2,
+                    workspaces_solo: 4,
+                    workspaces_shared: 5,
                 })
             })
         });
@@ -166,6 +174,19 @@ mod tests {
         sample_delivery(&repo).await.unwrap();
         sample_outcome("usage", true);
         let values = snapshot.snapshot().into_vec();
+        for (size, expected) in [("solo", 4.0), ("shared", 5.0)] {
+            assert!(
+                values.iter().any(|(key, _, _, value)| {
+                    key.key().name() == "rim_workspaces"
+                        && key
+                            .key()
+                            .labels()
+                            .any(|l| l.key() == "size" && l.value() == size)
+                        && *value == DebugValue::Gauge(expected.into())
+                }),
+                "missing rim_workspaces size={size}"
+            );
+        }
         for (name, expected) in [
             ("rim_registered_accounts", 3.0),
             ("rim_relay_pending_items", 2.0),

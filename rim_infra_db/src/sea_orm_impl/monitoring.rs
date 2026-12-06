@@ -33,6 +33,8 @@ struct UsageRow {
     registered_accounts: i64,
     active_24h: i64,
     active_7d: i64,
+    workspaces_solo: i64,
+    workspaces_shared: i64,
 }
 
 #[derive(FromQueryResult)]
@@ -46,11 +48,21 @@ struct DeliveryRow {
 }
 
 const USAGE_SQL: &str = r#"
-    SELECT count(*) AS registered_accounts,
-        count(*) FILTER (WHERE a.last_authenticated_at >= now() - interval '24 hours') AS active_24h,
-        count(*) FILTER (WHERE a.last_authenticated_at >= now() - interval '7 days') AS active_7d
-    FROM "user" u LEFT JOIN user_activity a ON a.user_id = u.id
-    WHERE u.kind = 'local' AND u.deleted_at IS NULL
+    WITH accounts AS (
+        SELECT count(*) AS registered_accounts,
+            count(*) FILTER (WHERE a.last_authenticated_at >= now() - interval '24 hours') AS active_24h,
+            count(*) FILTER (WHERE a.last_authenticated_at >= now() - interval '7 days') AS active_7d
+        FROM "user" u LEFT JOIN user_activity a ON a.user_id = u.id
+        WHERE u.kind = 'local' AND u.deleted_at IS NULL
+    ), workspaces AS (
+        SELECT count(*) FILTER (WHERE members <= 1) AS workspaces_solo,
+            count(*) FILTER (WHERE members >= 2) AS workspaces_shared
+        FROM (
+            SELECT (SELECT count(*) FROM server_member m WHERE m.server_id = s.id) AS members
+            FROM server s WHERE s.kind = 'workspace'
+        ) w
+    )
+    SELECT * FROM accounts, workspaces
 "#;
 
 const DELIVERY_SQL: &str = r#"
@@ -83,6 +95,8 @@ impl MonitoringRepository for SeaOrmMonitoringRepository {
             registered_accounts: row.registered_accounts,
             active_24h: row.active_24h,
             active_7d: row.active_7d,
+            workspaces_solo: row.workspaces_solo,
+            workspaces_shared: row.workspaces_shared,
         })
     }
 
