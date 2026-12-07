@@ -14,6 +14,8 @@ server is central. It is not a Discord, Slack or Matrix replacement; it is for s
 their conversations and their coding agents in one place they control. `docs/vision.md` has the
 product principles and `ROADMAP.md` the direction.
 
+[Watch a teammate hand a checkout bug to Codex in RIM Desktop (37 seconds, silent)](https://rim-platform.org/#agent-demo).
+
 ![RIM's Home in the web client: mentions, a channel with GitHub and Grafana bot posts, direct messages, unread conversations and quick actions on one page](https://rim-platform.org/assets/screenshots/home.webp)
 
 The documentation, rendered from this repository and `rim-ui`, is at
