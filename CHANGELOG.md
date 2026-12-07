@@ -21,6 +21,11 @@ tag `v<version>`, the version every crate in the workspace carries.
 
 ## [Unreleased]
 
+### Security
+
+- `serde_json` is updated to 1.0.157, past RUSTSEC-2026-0649 and RUSTSEC-2026-0650. The second
+  let a crafted JSON body skip the nesting limit and overflow the server's stack.
+
 ## [0.0.13] - 2026-12-06
 
 ### Added
