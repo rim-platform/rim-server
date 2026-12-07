@@ -1,22 +1,21 @@
 # RIM
 
-RIM is an open-source communication workspace you can run yourself, built so your coding agent
-can work with the context your team already shared. Your team talks in channels, threads and
-direct messages, in a web app or a desktop app. When a conversation turns into work, the desktop
-app hands it to a coding agent on your computer, such as Claude Code or Codex: it reads only the
-channels you allow, works in your project, and nothing it writes is posted until you say yes. The
-server runs no AI model, and agents stay optional: RIM is a complete team chat without them.
-Underneath, the workspace is programmable: a command palette over every action, keybinds for
-anything, macros that chain commands, pipelines that react to events, and client plugins that add
-panels and commands. A person is a key pair rather than an account on one server, DMs and private
-groups are end-to-end encrypted, and servers are interchangeable relays and workspace hosts, so no
-server is central. It is not a Discord, Slack or Matrix replacement; it is for small teams who want
-their conversations and their coding agents in one place they control. `docs/vision.md` has the
-product principles and `ROADMAP.md` the direction.
+RIM is open-source team chat you can run yourself, with channels, threads and direct messages.
+In RIM Desktop, you can hand a channel to your coding agent, such as Claude Code or Codex.
 
-[Watch a teammate hand a checkout bug to Codex in RIM Desktop (37 seconds, silent)](https://rim-platform.org/#agent-demo).
+[Watch Codex fix a checkout bug in RIM Desktop · 37 seconds](https://rim-platform.org/#agent-demo)
 
 ![RIM's Home in the web client: mentions, a channel with GitHub and Grafana bot posts, direct messages, unread conversations and quick actions on one page](https://rim-platform.org/assets/screenshots/home.webp)
+
+RIM is built for small teams who want their conversations and coding agents in one place they
+control. The agent reads only the channels you allow and works in your project. RIM asks you to
+approve before it posts a reply. Agents are optional, and the server runs no AI model.
+
+The workspace is programmable, with a command palette, keybinds, macros that chain commands,
+pipelines that react to events, and client plugins that add panels and commands. Each person has
+a key pair that identifies them across servers. DMs and private groups are end-to-end encrypted.
+Servers are interchangeable relays and workspace hosts. See `docs/vision.md` for the product
+principles and `ROADMAP.md` for the direction.
 
 The documentation, rendered from this repository and `rim-ui`, is at
 [rim-platform.org](https://rim-platform.org).
