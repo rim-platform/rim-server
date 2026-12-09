@@ -1,9 +1,10 @@
 # Where agents may move data, v1
 
 **Status: draft.** This is the contract for what RIM hands to an agent that runs on your machine and
-reaches RIM through the desktop app, and for what RIM records about it. `docs/vision.md` ("Working
-with agents") says why. `docs/command_model.md` is the gate every call goes through. Bots follow
-their own contract, which builds on this one.
+reaches RIM through the desktop app, and for what RIM records about it. It also covers a task the
+person hands to a coding agent in a provider's cloud ("Cloud agents"), which never reaches RIM.
+`docs/vision.md` ("Working with agents") says why. `docs/command_model.md` is the gate every call
+goes through. Bots follow their own contract, which builds on this one.
 
 The key words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
 
@@ -181,6 +182,39 @@ The person can also start the connection inside the desktop app.
 - What the agent does outside RIM's tools (files, commands, its own tools, its model provider) is
   outside what RIM controls. See "What RIM controls".
 - The web app cannot start agents.
+
+## Cloud agents
+
+A cloud agent is a coding agent that runs in its provider's cloud and works on the person's
+repositories with the person's account there, such as GitHub Copilot's cloud agent or a Claude Code
+routine. It never reaches RIM: RIM hands it one task and keeps a note that it did.
+
+- The desktop app MAY hand a task to a cloud agent of a provider it names, with the person's own
+  account at that provider. It names no provider the RIM project runs.
+- **Only the person starts a task, through the app's own controls.** Messages from other people
+  or bots, macros, plugin actions, pipelines and agents MUST NOT start one or add to one.
+- A task may quote messages from a channel. The person sees which messages go with it and can
+  remove any of them before the last step.
+- The last step MUST name the provider and the repository or routine, and show the whole text the
+  provider will receive, with invisible and direction-changing characters made visible. It MUST
+  say that the text, including what other people wrote, goes to that provider and that RIM cannot
+  take it back. Confirm stays disabled for one second after it opens.
+- Nothing is sent from an encrypted conversation, a direct message or a group, nor from anything
+  in a direct space.
+- The person's credentials for the provider stay in the desktop app's vault on that device. The
+  webview never holds them, and they never reach a RIM server. The calls to the provider go out
+  from the desktop app.
+- RIM keeps no transcript, diff or copy of the task's text. The list of tasks (the provider, the
+  repository or routine, the provider's task id and link, the first line of the text, the channel
+  it came from, times and the last state RIM saw) stays on this device, sealed with the account
+  vault, and reaches no server.
+- RIM shows a task's state only when the provider reports it, and only while the app is running.
+  Where the provider reports nothing, the app says so and links to the provider.
+- The person MAY post a link to the task in the channel it came from. That is an ordinary message
+  from the person, sent only when they choose it.
+- What the provider does with the text and the repository is outside RIM. See "What RIM
+  controls".
+- The web app cannot hand tasks to cloud agents in this version.
 
 ## Encrypted conversations
 

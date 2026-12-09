@@ -21,6 +21,12 @@ tag `v<version>`, the version every crate in the workspace carries.
 
 ## [Unreleased]
 
+### Added
+
+- `docs/specs/agent-data-flow-v1.md` has a "Cloud agents" section: the desktop app may hand a task
+  the person confirms to a coding agent in a provider's cloud, with the person's own account,
+  from channels only, with the credentials and the task list kept on the device.
+
 ### Security
 
 - `serde_json` is updated to 1.0.157, past RUSTSEC-2026-0649 and RUSTSEC-2026-0650. The second
