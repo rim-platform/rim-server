@@ -53,6 +53,9 @@ These are the rules every agent feature is held to; `ROADMAP.md` says which exis
 - **Your own agent runs on your machine.** It talks directly to the provider you chose. The
   desktop app can start an agent you chose and let you direct it, with any agent that speaks the
   Agent Client Protocol.
+- **Or in its provider's cloud, on your account there.** You can hand a task to a coding agent
+  that runs in its provider's cloud, such as GitHub Copilot's cloud agent. RIM sends it only the
+  text you see and confirm, from your device, with your own account, and keeps no copy.
 - **A server's owner may run an agent on that server.** It is their choice, and it is off until
   they turn it on. It can read only what the server can already read, never an encrypted
   conversation, and people on that server can see that it runs, who runs it and where what it
