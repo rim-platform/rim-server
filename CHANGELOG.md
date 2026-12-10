@@ -21,6 +21,12 @@ tag `v<version>`, the version every crate in the workspace carries.
 
 ## [Unreleased]
 
+### Security
+
+- `lettre` 0.11.26 fixes RUSTSEC-2026-0665 to RUSTSEC-2026-0669 in outgoing email. Earlier
+  releases were not exposed: the only message text RIM puts in an email is cut to one line of 80
+  characters, at most 50 per email, and it uses none of the other affected functions.
+
 ## [0.0.14] - 2026-12-09
 
 ### Added
