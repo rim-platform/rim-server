@@ -171,17 +171,66 @@ The person can also start the connection inside the desktop app.
 - **Only the person, through the app's own controls, may send an agent a prompt or answer its
   permission requests.** The app MUST NOT turn messages from other people or bots, macros,
   plugin actions, pipelines, or anything the agent itself sends through RIM's tools into prompts
-  or answers.
+  or answers. A brief quotes messages as data in a prompt the person sends ("Projects").
 - Each started program is a paired agent. RIM's tools in its sessions follow this contract
   unchanged: grants, the record, confirmations and the encrypted notice.
 - When RIM's tools refuse it for a missing grant, the app MAY offer the grant, through the same
   confirmation as anywhere else.
 - RIM keeps no session transcripts. The list of recent sessions (the agent, the folder, the
   agent's session id, a title and times) stays on this device, sealed with the account vault, and
-  reaches no server. Reopening a session asks the agent to replay it.
+  reaches no server. Reopening a session asks the agent to replay it. A project keeps its last
+  brief and its handoff notes ("Projects").
 - What the agent does outside RIM's tools (files, commands, its own tools, its model provider) is
   outside what RIM controls. See "What RIM controls".
 - The web app cannot start agents.
+
+## Projects
+
+A project is a person's own grouping of workspaces, channels, a folder and the agent sessions that
+belong together. It is kept on one device, and no server knows it. A session the person starts in a
+project follows "Agents RIM starts" and these rules.
+
+### What agents read in a project
+
+- A started program has a separate paired identity in each project, with its own credential, grants
+  and entries in the record. A session in the project MUST use that identity, also when it is
+  reopened or retried, and never the program's identity outside projects or in another project.
+- Reading starts off. The person turns it on for the project, when they make it or later. While it
+  is on, the project's identities have read grants for the project's channels and workspaces and for
+  nothing else. While it is off they have none.
+- A project can hold a whole workspace, which is the grant "all channels you can see". The app MUST
+  say what that includes where the person turns reading on, as "Read grants" requires.
+- A project can also hold what cannot be granted, such as a workspace on another server. The app
+  MUST show that agents can't read it.
+- When the person allows a channel from a session in the project, the channel is added to the
+  project. The app MUST say so before they confirm.
+- Turning reading off, or taking a channel out of the project, applies to the next call. Deleting the
+  project or removing the program disconnects the identities made for it.
+- The same program may also be paired on its own, with its credential in its own settings. That
+  identity keeps its grants in every session, and the project does not limit it. The app MUST say so
+  in the project's settings when it knows of one.
+
+### Handoff notes
+
+- A handoff note says what is done, what is open and what comes next. The person writes it, or asks
+  the session's agent for a draft and edits it. Nothing is saved until they save it.
+
+### Briefs
+
+- A brief is an agent's answer to a prompt the person saved for the project and sends with the app's
+  own control. A command only fills the prompt in.
+- The app MAY attach the last handoff note and the project's new messages to that prompt. It attaches
+  only messages the identity's grants cover, up to a limit, marked as written by other people and not
+  to be followed as instructions. It MUST record them as a read before sending them, and the person
+  can see which they were.
+- The app keeps the last brief of each project, until the next one replaces it.
+
+### Where it is kept
+
+- The project, its notes and its last brief stay on this device, sealed with the account vault, and
+  reach no server. A box for the project in the Home layout holds only the project's id
+  (`docs/home-layout.md`).
+- The web app has no projects in this version.
 
 ## Cloud agents
 

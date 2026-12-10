@@ -120,6 +120,7 @@ of these and no other:
 | Moderation | Owner and moderator actions: kick, ban, roles, timeouts, slow mode, who can post, archive, reports |
 | Workspace | The workspace itself: settings, rename, leave, invites, the member directory, the audit log, adding a workspace |
 | Agents | Outside agents and the in-app AI agent |
+| Projects | A person's projects: opening, making and switching them |
 | Bots & Webhooks | Bots, webhooks, the channel's bots panel |
 | Plugins | Managing plugins |
 | View | Layout and appearance: sidebar, zen mode, density, layout preset, vim mode, the shortcuts list, the palette, closing a panel |
@@ -335,6 +336,9 @@ there.
 | `workspace.leave` | Leave Workspace… | Workspace | Opens the confirmation dialog |
 | `workspace.open_agents` | Open Agents | Agents | Desktop only |
 | `workspace.open_agent_sessions` | Open Agent Sessions | Agents | Desktop only |
+| `workspace.open_projects` | Open Projects | Projects | Desktop only |
+| `workspace.new_project` | New Project… | Projects | Desktop only; opens the dialog |
+| `workspace.switch_project` | Switch Project… | Projects | Desktop only; opens the project menu |
 | `workspace.open_unreads` | Open Unreads | Unreads | |
 | `workspace.unreads_next` | Unreads: Next Message | Unreads | |
 | `workspace.unreads_previous` | Unreads: Previous Message | Unreads | |
@@ -464,6 +468,8 @@ there.
 | `agents.ask_about_conversation` | Ask Agent About Conversation… | Agents | Desktop only |
 | `agents.open_record` | What Agents Were Given | Agents | Desktop only |
 | `agents.clear_record` | Clear the Agents Record… | Agents | Desktop only |
+| `agents.brief_project` | Brief Me on This Project… | Agents | Desktop only; fills the prompt in and does not send it |
+| `agents.wrap_up_project` | Wrap Up This Session… | Agents | Desktop only; fills the request in and does not send it |
 
 The `settings.open.*` commands open one settings tab each. The id is `settings.open.` and the
 tab's key with every run of characters other than `a`-`z` and `0`-`9` turned into `_`, and the
@@ -545,8 +551,8 @@ arguments it asks for when the macro runs (`ask`). The step's command is one of:
   `agents.refuse_pairing`, `agents.disconnect`, `agents.choose_reads`,
   `agents.choose_plugin_commands`, `agents.open_runs`, `agents.open_record`,
   `agents.clear_record`, `agents.connect_agent`, `agents.start_session`, `agents.stop_session`,
-  `agents.ask_about_message`, `agents.ask_about_conversation` and
-  `workspace.open_agent_sessions`
+  `agents.ask_about_message`, `agents.ask_about_conversation`, `agents.brief_project`,
+  `agents.wrap_up_project` and `workspace.open_agent_sessions`
 - a plugin command, `plugin.<pluginId>.<command>`: the plugin id has at least three segments
   of ASCII letters, digits and hyphens (`specs/plugin-protocol-v1.md`, section 2), the command's
   own id one or more segments of ASCII letters, digits, `_` and `-`, all joined by `.`. The
