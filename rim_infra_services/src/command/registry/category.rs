@@ -23,6 +23,8 @@ pub(crate) const MODERATION: &str = "Moderation";
 pub(crate) const WORKSPACE: &str = "Workspace";
 /// The assistant built into RIM, and agents on your computer.
 pub(crate) const AGENTS: &str = "Agents";
+/// A person's projects: opening, making and switching them.
+pub(crate) const PROJECTS: &str = "Projects";
 /// Bots, webhooks, the channel's bots panel.
 pub(crate) const BOTS_AND_WEBHOOKS: &str = "Bots & Webhooks";
 /// Managing plugins.
@@ -36,7 +38,7 @@ pub(crate) const STATE: &str = "State";
 
 /// Every category a built-in command may be in.
 #[cfg(test)]
-pub(crate) const ALL: [&str; 16] = [
+pub(crate) const ALL: [&str; 17] = [
     NAVIGATION,
     MESSAGES,
     CONVERSATIONS,
@@ -48,6 +50,7 @@ pub(crate) const ALL: [&str; 16] = [
     MODERATION,
     WORKSPACE,
     AGENTS,
+    PROJECTS,
     BOTS_AND_WEBHOOKS,
     PLUGINS,
     VIEW,

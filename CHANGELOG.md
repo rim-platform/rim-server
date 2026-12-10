@@ -21,6 +21,16 @@ tag `v<version>`, the version every crate in the workspace carries.
 
 ## [Unreleased]
 
+### Added
+
+- `docs/specs/agent-data-flow-v1.md` has a "Projects" section, the contract for personal projects in
+  the desktop app: an agent has a separate identity and separate read grants in each project, and a
+  project's handoff notes and last brief stay on the device.
+- Keybinds can name five more app commands: `workspace.open_projects`, `workspace.new_project`,
+  `workspace.switch_project`, `agents.brief_project` and `agents.wrap_up_project`. The first three
+  are in a new category, `Projects`. No macro step can name the two `agents.` ones.
+- `docs/home-layout.md` has the box kind `project`.
+
 ### Security
 
 - `lettre` 0.11.26 fixes RUSTSEC-2026-0665 to RUSTSEC-2026-0669 in outgoing email. Earlier

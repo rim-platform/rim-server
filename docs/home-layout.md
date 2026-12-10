@@ -65,11 +65,17 @@ The kinds the RIM app knows. The server doesn't check them; a client does.
 | `start` | Getting started, a short list of first things to try, each opening its screen | none |
 | `direct` | The latest direct messages | `count`: 3, 5 or 10 |
 | `channel` | One channel's latest messages | `workspaceId`, `conversationId`, `count`: 3, 5 or 10 |
+| `agentSessions` | The agent sessions RIM started on the device | none |
+| `project` | One project: its last brief or handoff note, and what is new | `projectId` |
 | `quick` | Buttons that run commands | `actions`: 1 to 6, each a `commandId` and optional `presetArgs` |
 
 A quick action follows the rules of a personal keybind (`keybind_model.md`): any keybind-capable
 command, with preset arguments of at most 4096 bytes. Pressing it runs the command as the person's
 own click, so a command that asks for confirmation still asks.
+
+A project is kept on one device (`specs/agent-data-flow-v1.md`, "Projects"), so `projectId` is all
+the layout says about it: never its name, its channels or its text. A device without that project
+shows one line in the box's place.
 
 A client keeps a box of a kind it doesn't know in its place, as one line saying it needs a newer
 version of RIM, and saves it back unchanged.
