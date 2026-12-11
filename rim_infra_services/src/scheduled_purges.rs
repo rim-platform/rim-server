@@ -1,8 +1,9 @@
 //! Background purges the composition root runs on a timer: stale attachment uploads are marked
 //! failed and attachments of deleted messages are removed hourly, expired workspace state,
 //! conversation invitations and ended sessions are deleted hourly, accounts whose deletion grace period ended are purged hourly, and stale remote
-//! identities and idle peer pins are dropped hourly. Each runs first a few minutes after boot and
-//! stops when the shutdown signal changes.
+//! identities and idle peer pins are dropped hourly, and deleted projects are removed hourly once
+//! their deletion is old enough. Each runs first a few minutes after boot and stops when the
+//! shutdown signal changes.
 
 use std::future::Future;
 use std::sync::Arc;
@@ -12,6 +13,7 @@ use tokio::sync::watch;
 
 use rim_core::auth::repository::SessionRepository;
 use rim_core::conversation_member::repository::ConversationMemberRepository;
+use rim_core::projects::repository::ProjectRepository;
 use rim_core::relay::repository::RelayRepository;
 use rim_core::s2s::repository::PeerServerRepository;
 use rim_core::workspace_state::repository::WorkspaceStateRepository;
@@ -42,6 +44,11 @@ pub const REMOTE_IDENTITY_RETENTION: chrono::Duration = chrono::Duration::days(3
 pub const PEER_PIN_IDLE: chrono::Duration = chrono::Duration::days(90);
 /// Interval of the purge of revoked and expired sessions.
 pub const SESSION_PURGE_INTERVAL: Duration = Duration::from_secs(60 * 60);
+/// Interval of the purge of deleted projects.
+pub const DELETED_PROJECT_PURGE_INTERVAL: Duration = Duration::from_secs(60 * 60);
+/// How long a deleted project's row is kept after the server stored the deletion, so an older
+/// edit from a device that was offline can't bring the project back.
+pub const DELETED_PROJECT_RETENTION: chrono::Duration = chrono::Duration::days(90);
 
 /// Run `job` after [`FIRST_RUN_DELAY`] and then every `interval` until `shutdown` changes. A run
 /// that falls behind delays the next one rather than bunching them.
@@ -147,6 +154,25 @@ pub async fn purge_ended_sessions(repo: &dyn SessionRepository) -> Option<u64> {
         }
         Err(e) => {
             tracing::error!(error = %e, "session purge failed");
+            None
+        }
+    }
+}
+
+/// Remove the rows of projects deleted more than [`DELETED_PROJECT_RETENTION`] ago. Returns how
+/// many, `None` when the purge failed (logged).
+pub async fn purge_deleted_projects(repo: &dyn ProjectRepository) -> Option<u64> {
+    match repo
+        .purge_deleted_before(chrono::Utc::now() - DELETED_PROJECT_RETENTION)
+        .await
+    {
+        Ok(count) => {
+            crate::metrics::deleted_projects_purged(count);
+            tracing::info!(count, "purged deleted projects");
+            Some(count)
+        }
+        Err(e) => {
+            tracing::error!(error = %e, "deleted project purge failed");
             None
         }
     }
@@ -300,6 +326,20 @@ pub async fn run_conversation_invite_purge(
     .await;
 }
 
+/// Run [`purge_deleted_projects`] hourly until `shutdown` changes.
+pub async fn run_deleted_project_purge(
+    repo: Arc<dyn ProjectRepository>,
+    shutdown: watch::Receiver<bool>,
+) {
+    every(DELETED_PROJECT_PURGE_INTERVAL, shutdown, || {
+        let repo = Arc::clone(&repo);
+        async move {
+            purge_deleted_projects(repo.as_ref()).await;
+        }
+    })
+    .await;
+}
+
 /// Run [`purge_ended_sessions`] hourly until `shutdown` changes.
 pub async fn run_session_purge(repo: Arc<dyn SessionRepository>, shutdown: watch::Receiver<bool>) {
     every(SESSION_PURGE_INTERVAL, shutdown, || {
@@ -315,6 +355,7 @@ pub async fn run_session_purge(repo: Arc<dyn SessionRepository>, shutdown: watch
 mod tests {
     use rim_core::auth::repository::MockSessionRepository;
     use rim_core::conversation_member::repository::MockConversationMemberRepository;
+    use rim_core::projects::repository::MockProjectRepository;
     use rim_core::relay::repository::MockRelayRepository;
     use rim_core::repository::error::{RepoError, RepoErrorKind};
     use rim_core::s2s::repository::MockPeerServerRepository;
@@ -326,8 +367,8 @@ mod tests {
     use super::*;
     use crate::metrics::test_support::{block_on, recorded};
     use crate::metrics::{
-        ATTACHMENTS_CLEANED, CONVERSATION_INVITES_EXPIRED, PEER_PINS_FORGOTTEN,
-        REMOTE_IDENTITIES_PURGED, SESSIONS_PURGED, WORKSPACE_STATE_PURGED,
+        ATTACHMENTS_CLEANED, CONVERSATION_INVITES_EXPIRED, DELETED_PROJECTS_PURGED,
+        PEER_PINS_FORGOTTEN, REMOTE_IDENTITIES_PURGED, SESSIONS_PURGED, WORKSPACE_STATE_PURGED,
     };
 
     #[test]
@@ -467,6 +508,29 @@ mod tests {
         let (count, got) = recorded(|| block_on(purge_ended_sessions(&repo)));
         assert_eq!(count, Some(5));
         assert_eq!(got.counter(SESSIONS_PURGED, &[]), 5);
+    }
+
+    #[test]
+    fn the_project_purge_removes_deletions_older_than_90_days_and_counts_them() {
+        let mut repo = MockProjectRepository::new();
+        repo.expect_purge_deleted_before()
+            .withf(|before| is_ago(*before, DELETED_PROJECT_RETENTION))
+            .times(1)
+            .returning(|_| Box::pin(async { Ok(3) }));
+        let (count, got) = recorded(|| block_on(purge_deleted_projects(&repo)));
+        assert_eq!(count, Some(3));
+        assert_eq!(got.counter(DELETED_PROJECTS_PURGED, &[]), 3);
+        assert_eq!(DELETED_PROJECT_RETENTION, chrono::Duration::days(90));
+    }
+
+    #[test]
+    fn a_failed_project_purge_counts_nothing() {
+        let mut repo = MockProjectRepository::new();
+        repo.expect_purge_deleted_before()
+            .returning(|_| Box::pin(async { Err(RepoError::new(RepoErrorKind::Internal)) }));
+        let (count, got) = recorded(|| block_on(purge_deleted_projects(&repo)));
+        assert_eq!(count, None);
+        assert_eq!(got.counter(DELETED_PROJECTS_PURGED, &[]), 0);
     }
 
     #[test]
