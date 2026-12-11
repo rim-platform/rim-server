@@ -70,6 +70,7 @@ pub mod notification_preference;
 mod notification_preference_mapper;
 pub mod peer_key_log_entry;
 pub mod peer_server;
+pub mod person_project;
 pub mod pipeline;
 mod pipeline_mapper;
 pub mod plugin_bundle;

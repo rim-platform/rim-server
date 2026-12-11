@@ -569,6 +569,7 @@ impl AccountDeletionRepository for SeaOrmAccountDeletionRepository {
                         "DELETE FROM keybind WHERE scope = 'user' AND subject_id = $1",
                     ),
                     ("home_layout", "DELETE FROM home_layout WHERE user_id = $1"),
+                    ("projects", "DELETE FROM person_project WHERE user_id = $1"),
                     (
                         "macros",
                         "DELETE FROM macro m WHERE m.user_id = $1 \
