@@ -29,13 +29,13 @@ const READ: &str =
 
 const SAVE: &str = r#"mutation($project: ProjectInput!, $editedAt: DateTime!) {
   saveProject(project: $project, editedAt: $editedAt) {
-    kept project { id name places links { label url } editedAt deleted }
+    stored project { id name places links { label url } editedAt deleted }
   }
 }"#;
 
 const DELETE: &str = r#"mutation($id: ID!, $editedAt: DateTime!) {
   deleteProject(id: $id, editedAt: $editedAt) {
-    kept project { id name places links { label url } editedAt deleted }
+    stored project { id name places links { label url } editedAt deleted }
   }
 }"#;
 
@@ -114,7 +114,7 @@ async fn rows(ctx: &TestCtx, who: &Caller) -> i64 {
 }
 
 /// Nothing is stored at first; a save is stored and read back; an older edit answers the stored
-/// project with `kept: false`; an edit at the same time or later replaces it; an `editedAt` in
+/// project with `stored: false`; an edit at the same time or later replaces it; an `editedAt` in
 /// the future is stored as the server's clock.
 #[tokio::test]
 async fn the_newest_edit_is_kept() {
@@ -128,7 +128,7 @@ async fn the_newest_edit_is_kept() {
     let made = Utc::now() - Duration::minutes(10);
     let first = exec_ok(&schema, save(&ada, project(&id, "  First  "), made)).await;
     let answer = &first["saveProject"];
-    assert_eq!(answer["kept"], json!(true));
+    assert_eq!(answer["stored"], json!(true));
     assert_eq!(answer["project"]["id"], json!(id));
     assert_eq!(answer["project"]["name"], json!("First"));
     assert_eq!(
@@ -153,11 +153,11 @@ async fn the_newest_edit_is_kept() {
         save(&ada, project(&id, "Older"), made - Duration::minutes(1)),
     )
     .await;
-    assert_eq!(older["saveProject"]["kept"], json!(false));
+    assert_eq!(older["saveProject"]["stored"], json!(false));
     assert_eq!(older["saveProject"]["project"]["name"], json!("First"));
 
     let same = exec_ok(&schema, save(&ada, project(&id, "Same"), stored_at)).await;
-    assert_eq!(same["saveProject"]["kept"], json!(true));
+    assert_eq!(same["saveProject"]["stored"], json!(true));
     assert_eq!(same["saveProject"]["project"]["name"], json!("Same"));
 
     let future = exec_ok(
@@ -169,13 +169,13 @@ async fn the_newest_edit_is_kept() {
         ),
     )
     .await;
-    assert_eq!(future["saveProject"]["kept"], json!(true));
+    assert_eq!(future["saveProject"]["stored"], json!(true));
     let clamped = time(&future["saveProject"]["project"]["editedAt"]);
     assert!(clamped <= Utc::now(), "{clamped}");
 
     let now = exec_ok(&schema, save(&ada, project(&id, "Now"), Utc::now())).await;
     assert_eq!(
-        now["saveProject"]["kept"],
+        now["saveProject"]["stored"],
         json!(true),
         "a clamped edit doesn't win over the next real one"
     );
@@ -195,7 +195,7 @@ async fn a_deletion_stays_until_a_newer_save() {
     exec_ok(&schema, save(&ada, project(&id, "Doomed"), made)).await;
 
     let deleted = exec_ok(&schema, delete(&ada, &id, made + Duration::minutes(5))).await;
-    assert_eq!(deleted["deleteProject"]["kept"], json!(true));
+    assert_eq!(deleted["deleteProject"]["stored"], json!(true));
     let gone = &deleted["deleteProject"]["project"];
     assert_eq!(gone["id"], json!(id));
     assert_eq!(gone["deleted"], json!(true));
@@ -209,14 +209,14 @@ async fn a_deletion_stays_until_a_newer_save() {
         save(&ada, project(&id, "Stale"), made + Duration::minutes(1)),
     )
     .await;
-    assert_eq!(stale["saveProject"]["kept"], json!(false));
+    assert_eq!(stale["saveProject"]["stored"], json!(false));
     assert_eq!(stale["saveProject"]["project"]["deleted"], json!(true));
 
     let stale_delete = exec_ok(&schema, delete(&ada, &id, made)).await;
-    assert_eq!(stale_delete["deleteProject"]["kept"], json!(false));
+    assert_eq!(stale_delete["deleteProject"]["stored"], json!(false));
 
     let revived = exec_ok(&schema, save(&ada, project(&id, "Revived"), Utc::now())).await;
-    assert_eq!(revived["saveProject"]["kept"], json!(true));
+    assert_eq!(revived["saveProject"]["stored"], json!(true));
     assert_eq!(revived["saveProject"]["project"]["deleted"], json!(false));
     assert_eq!(revived["saveProject"]["project"]["name"], json!("Revived"));
     assert_eq!(rows(&ctx, &ada).await, 1);
@@ -258,9 +258,9 @@ async fn a_person_keeps_at_most_a_hundred_projects() {
     assert_eq!(code, "VALIDATION");
 
     let changed = exec_ok(&schema, save(&ada, project(&ids[1], "Changed"), Utc::now())).await;
-    assert_eq!(changed["saveProject"]["kept"], json!(true));
+    assert_eq!(changed["saveProject"]["stored"], json!(true));
     let revived = exec_ok(&schema, save(&ada, project(&ids[0], "Revived"), Utc::now())).await;
-    assert_eq!(revived["saveProject"]["kept"], json!(true));
+    assert_eq!(revived["saveProject"]["stored"], json!(true));
     assert_eq!(rows(&ctx, &ada).await, 100);
 }
 
@@ -349,7 +349,7 @@ async fn nobody_reads_or_changes_another_persons_projects() {
 
     assert_eq!(read(&schema, &bob).await, Vec::<Value>::new());
     let bobs = exec_ok(&schema, save(&bob, project(&id, "Bob's"), Utc::now())).await;
-    assert_eq!(bobs["saveProject"]["kept"], json!(true));
+    assert_eq!(bobs["saveProject"]["stored"], json!(true));
     exec_ok(&schema, delete(&bob, &id, Utc::now())).await;
 
     let adas = read(&schema, &ada).await;
@@ -475,7 +475,7 @@ async fn deletions_older_than_ninety_days_are_purged() {
     )
     .await;
     assert_eq!(
-        again["saveProject"]["kept"],
+        again["saveProject"]["stored"],
         json!(true),
         "with the deletion purged any edit is kept"
     );

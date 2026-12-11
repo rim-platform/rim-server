@@ -76,11 +76,11 @@ on its own.
 1. check the project as above;
 2. take `editedAt`, or the server's own clock when `editedAt` is later than it;
 3. when the stored project's `editedAt` is later than that, keep the stored project, deleted or
-   not, and answer `kept: false` with it;
-4. otherwise store the change with that `editedAt` and answer `kept: true` with it.
+   not, and answer `stored: false` with it;
+4. otherwise store the change with that `editedAt` and answer `stored: true` with it.
 
 The comparison and the write are one step, and a person's saves are taken one at a time, so of two
-changes arriving together the one with the later `editedAt` is kept. A client that gets `kept:
+changes arriving together the one with the later `editedAt` is kept. A client that gets `stored:
 false` shows the project it was given. A client that fetches a project newer than its own copy does
 the same.
 

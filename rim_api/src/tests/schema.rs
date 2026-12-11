@@ -742,7 +742,7 @@ fn projects_sdl_matches_the_contract() {
          DateTime! deleted: Boolean! }",
         "type ProjectLink { label: String! url: String! }",
         "type ProjectsAnswer { projects: [Project!]! }",
-        "type SaveProjectAnswer { kept: Boolean! project: Project! }",
+        "type SaveProjectAnswer { stored: Boolean! project: Project! }",
         "input ProjectInput { id: ID! name: String! places: JSON! links: [ProjectLinkInput!]! }",
         "input ProjectLinkInput { label: String! url: String! }",
     ] {

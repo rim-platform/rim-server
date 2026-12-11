@@ -49,11 +49,13 @@ impl From<StoredProject> for ProjectDto {
     }
 }
 
-/// The answer to a save or a deletion: whether the edit was kept, and the project now stored.
+/// The answer to a save or a deletion: whether the change sent was stored, and the project now
+/// stored.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ProjectSavedDto {
-    /// False when the stored project had a later `edited_at` and was kept instead.
-    pub kept: bool,
+    /// True when the change sent was stored; false when the stored project had a later
+    /// `edited_at` and is returned instead.
+    pub stored: bool,
     /// The project just stored, or the stored one that was kept.
     pub project: ProjectDto,
 }

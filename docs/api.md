@@ -1060,7 +1060,7 @@ need the CSRF header.
 | Root | Does |
 |---|---|
 | `projects: ProjectsAnswer!` | The caller's projects, `{ projects: [Project!]! }`, deleted ones included. A `Project` is `{ id: ID!, name: String, places: JSON, links: [ProjectLink!], editedAt: DateTime!, deleted: Boolean! }`, with `name`, `places` and `links` null when it was deleted; a `ProjectLink` is `{ label: String!, url: String! }`. |
-| `saveProject(project: ProjectInput!, editedAt: DateTime!): SaveProjectAnswer!` | Stores the project, `{ id: ID!, name: String!, places: JSON!, links: [ProjectLinkInput!]! }`, unless the stored one, deleted or not, has a later `editedAt`, an `editedAt` later than the server's clock counting as the clock. Answers `{ kept: Boolean!, project: Project! }`: `kept` true with the project just stored, or false with the stored one that was kept. `VALIDATION` names the check a project fails, and refuses a new project past 100. |
+| `saveProject(project: ProjectInput!, editedAt: DateTime!): SaveProjectAnswer!` | Stores the project, `{ id: ID!, name: String!, places: JSON!, links: [ProjectLinkInput!]! }`, unless the stored one, deleted or not, has a later `editedAt`, an `editedAt` later than the server's clock counting as the clock. Answers `{ stored: Boolean!, project: Project! }`: `stored` true with the project just stored, or false with the stored one, which has a later `editedAt`. `VALIDATION` names the check a project fails, and refuses a new project past 100. |
 | `deleteProject(id: ID!, editedAt: DateTime!): SaveProjectAnswer!` | Marks the project deleted by the same rule, so an older save doesn't bring it back. |
 
 A person from another server gets `FORBIDDEN` from all three. The mutations count against

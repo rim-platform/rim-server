@@ -72,11 +72,11 @@ impl DefaultProjectService {
             .await?
         {
             ProjectWrite::Stored(stored) => Ok(ProjectSavedDto {
-                kept: true,
+                stored: true,
                 project: stored.into(),
             }),
             ProjectWrite::Kept(stored) => Ok(ProjectSavedDto {
-                kept: false,
+                stored: false,
                 project: stored.into(),
             }),
             ProjectWrite::Full => Err(invalid(
@@ -611,7 +611,7 @@ mod tests {
             .save_project(SaveProjectCmd { edited_at, ..cmd })
             .await
             .expect("save");
-        assert!(saved.kept);
+        assert!(saved.stored);
         assert_eq!(saved.project.edited_at, edited_at);
         assert_eq!(saved.project.name.as_deref(), Some("Launch"));
         assert!(!saved.project.deleted);
@@ -659,7 +659,7 @@ mod tests {
             })
             .await
             .expect("save");
-        assert!(!saved.kept);
+        assert!(!saved.stored);
         assert!(saved.project.deleted);
         assert_eq!(saved.project.name, None);
         assert_eq!(saved.project.places, None);
@@ -688,7 +688,7 @@ mod tests {
             })
             .await
             .expect("delete");
-        assert!(deleted.kept);
+        assert!(deleted.stored);
         assert!(deleted.project.deleted);
         assert_eq!(deleted.project.id, id);
     }

@@ -89,9 +89,9 @@ pub struct ProjectsAnswer {
 /// The answer to `saveProject` and `deleteProject`.
 #[derive(SimpleObject, Clone)]
 pub struct SaveProjectAnswer {
-    /// True when the edit sent was stored; false when the stored project had a later `editedAt`
-    /// and was kept instead.
-    pub kept: bool,
+    /// True when the change sent was stored; false when the stored project had a later
+    /// `editedAt` and is returned instead.
+    pub stored: bool,
     /// The project just stored, or the stored one that was kept.
     pub project: Project,
 }
@@ -99,7 +99,7 @@ pub struct SaveProjectAnswer {
 impl From<ProjectSavedDto> for SaveProjectAnswer {
     fn from(value: ProjectSavedDto) -> Self {
         Self {
-            kept: value.kept,
+            stored: value.stored,
             project: value.project.into(),
         }
     }
