@@ -30,7 +30,7 @@ impl ProjectMutations {
     /// Save one of the signed-in person's projects, edited at `editedAt` on their device. The
     /// stored project is kept instead when its `editedAt` is later, a deleted one included, an
     /// `editedAt` later than the server's clock counting as the clock; `stored` says which.
-    /// `VALIDATION` names the check a project fails, and refuses a new project past the limit;
+    /// `VALIDATION` names the check a project fails, and refuses a save past the limits;
     /// `FORBIDDEN` for a person from another server.
     async fn save_project(
         &self,

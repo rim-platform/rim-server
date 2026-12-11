@@ -105,6 +105,16 @@ impl StoredProject {
     }
 }
 
+/// How many projects a person may keep.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ProjectLimits {
+    /// The most projects not deleted. Checked when a save makes a project live: one not stored,
+    /// or one stored as deleted.
+    pub live: u64,
+    /// The most rows, deleted projects included. Checked when a save or a deletion adds a row.
+    pub rows: u64,
+}
+
 /// What a save or a deletion did.
 #[derive(Debug, Clone, PartialEq)]
 pub enum ProjectWrite {
@@ -112,6 +122,10 @@ pub enum ProjectWrite {
     Stored(StoredProject),
     /// The stored row has a later `edited_at` and was kept; that row.
     Kept(StoredProject),
-    /// The project is new and the person already has as many as they may keep.
-    Full,
+    /// The save would make a project live while the person already has [`ProjectLimits::live`]
+    /// live projects.
+    TooManyLive,
+    /// The save or deletion would add a row while the person already has
+    /// [`ProjectLimits::rows`] rows.
+    TooManyRows,
 }

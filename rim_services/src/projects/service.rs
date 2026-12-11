@@ -22,15 +22,16 @@ pub trait ProjectService: Send + Sync {
     ///
     /// # Errors
     ///
-    /// `Validation` naming the check a project fails, or when the project is new and the caller
-    /// already keeps as many as they may; `Forbidden` for a person from another server or a bot.
+    /// `Validation` naming the check a project fails, or when the save would make a project live
+    /// past the limit of live projects or add a row past the limit of rows; `Forbidden` for a
+    /// person from another server or a bot.
     async fn save_project(&self, cmd: SaveProjectCmd) -> ServiceResult<ProjectSavedDto>;
 
     /// Mark one of the caller's projects deleted, by the same rule as a save.
     ///
     /// # Errors
     ///
-    /// `Validation` when the project is not stored and the caller already keeps as many as they
-    /// may; `Forbidden` for a person from another server or a bot.
+    /// `Validation` when the project is not stored and the deletion would add a row past the
+    /// limit of rows; `Forbidden` for a person from another server or a bot.
     async fn delete_project(&self, cmd: DeleteProjectCmd) -> ServiceResult<ProjectSavedDto>;
 }

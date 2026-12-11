@@ -8,7 +8,7 @@ with a project is the client's.
 
 ## What is stored
 
-Per account, any number of projects up to the limit below, each:
+Per account, any number of projects up to the limits below, each:
 
 ```json
 {
@@ -61,9 +61,17 @@ The server stores the name and labels trimmed and the ids as lowercase UUIDs. It
 a workspace or channel exists or that the person can see it: a project may hold a workspace on
 another server, or a channel the person has since left, and the app says so.
 
-**The limit.** A person keeps at most 100 projects. A deleted project counts until its row is purged
-(below). A save or deletion of a project not yet stored, past the limit, is refused with
-`VALIDATION`; a stored one can always be changed or deleted.
+**The limits.** A person keeps at most 100 projects that are not deleted. A save that would make a
+project live, one not stored yet or one stored as deleted, is refused with `VALIDATION` ("A person
+keeps at most 100 projects") when 100 are live; deleting one frees a place at once.
+
+Deleted projects count too, against a wider limit: a person keeps at most 1000 rows, deleted ones
+included until they are purged (below). A save or deletion that would add a row, of a project not
+stored yet, is refused with `VALIDATION` ("A person keeps at most 1000 projects, deleted ones
+counted for 90 days") when 1000 are stored. A deletion of a project not stored still stores it as
+deleted, so an older save arriving later doesn't bring it back; only this limit refuses it.
+
+Changing a live project, or deleting a stored one, is never refused.
 
 ## Newest edit wins
 
@@ -77,7 +85,8 @@ on its own.
 2. take `editedAt`, or the server's own clock when `editedAt` is later than it;
 3. when the stored project's `editedAt` is later than that, keep the stored project, deleted or
    not, and answer `stored: false` with it;
-4. otherwise store the change with that `editedAt` and answer `stored: true` with it.
+4. otherwise refuse with `VALIDATION` when the change would pass a limit (above);
+5. otherwise store the change with that `editedAt` and answer `stored: true` with it.
 
 The comparison and the write are one step, and a person's saves are taken one at a time, so of two
 changes arriving together the one with the later `editedAt` is kept. A client that gets `stored:

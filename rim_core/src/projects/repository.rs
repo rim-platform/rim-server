@@ -4,7 +4,7 @@ use chrono::{DateTime, Utc};
 use mockall::automock;
 
 use crate::host::model::UserKind;
-use crate::projects::model::{Project, ProjectId, ProjectWrite, StoredProject};
+use crate::projects::model::{Project, ProjectId, ProjectLimits, ProjectWrite, StoredProject};
 use crate::repository::error::RepoResult;
 use crate::user::model::UserId;
 
@@ -20,15 +20,17 @@ pub trait ProjectRepository: Send + Sync {
     async fn list(&self, user_id: UserId) -> RepoResult<Vec<StoredProject>>;
 
     /// Store `project` (`None` deletes it) with `edited_at` unless the stored row's `edited_at`
-    /// is later, in one transaction that holds the person's other saves back. A project not yet
-    /// stored is refused with [`ProjectWrite::Full`] when the person has `max_projects` rows.
+    /// is later, in one transaction that holds the person's other saves back. A save that makes
+    /// a project live past `limits.live` is refused with [`ProjectWrite::TooManyLive`], and one
+    /// that adds a row past `limits.rows` with [`ProjectWrite::TooManyRows`]; changing a live
+    /// project or deleting a stored one is never refused.
     async fn save_unless_newer(
         &self,
         user_id: UserId,
         project_id: ProjectId,
         project: Option<Project>,
         edited_at: DateTime<Utc>,
-        max_projects: u64,
+        limits: ProjectLimits,
     ) -> RepoResult<ProjectWrite>;
 
     /// Delete the rows of projects deleted before `before`, as the server stored the deletion.

@@ -222,25 +222,22 @@ async fn a_deletion_stays_until_a_newer_save() {
     assert_eq!(rows(&ctx, &ada).await, 1);
 }
 
-/// A hundred projects are kept, deleted ones counted; the hundred and first is refused, while
-/// the stored ones can still change.
+/// A hundred live projects are kept and a new one past them is refused, while a live project
+/// can still change, any project can be deleted, a deletion frees a place, and a deleted project
+/// brought back counts as live.
 #[tokio::test]
-async fn a_person_keeps_at_most_a_hundred_projects() {
+async fn a_person_keeps_at_most_a_hundred_live_projects() {
     let ctx = TestCtx::new().await;
     let schema = ctx.build_schema(RegistrationMode::InviteOnly).await;
     let ada = ctx.create_user("ada").await;
     let ada = ctx.caller(&ada).await;
     let ids: Vec<String> = (0..100).map(|_| new_id()).collect();
     for (i, id) in ids.iter().enumerate() {
-        if i % 10 == 0 {
-            exec_ok(&schema, delete(&ada, id, Utc::now())).await;
-        } else {
-            exec_ok(
-                &schema,
-                save(&ada, project(id, &format!("P{i}")), Utc::now()),
-            )
-            .await;
-        }
+        exec_ok(
+            &schema,
+            save(&ada, project(id, &format!("P{i}")), Utc::now()),
+        )
+        .await;
     }
     assert_eq!(rows(&ctx, &ada).await, 100);
 
@@ -250,18 +247,25 @@ async fn a_person_keeps_at_most_a_hundred_projects() {
     )
     .await;
     assert_eq!(code, "VALIDATION");
-    assert!(
-        message.contains("A person keeps at most 100 projects"),
-        "{message}"
-    );
-    let (code, _) = exec_err(&schema, delete(&ada, &new_id(), Utc::now())).await;
-    assert_eq!(code, "VALIDATION");
+    assert_eq!(message, "A person keeps at most 100 projects");
 
+    let tombstone = exec_ok(&schema, delete(&ada, &new_id(), Utc::now())).await;
+    assert_eq!(
+        tombstone["deleteProject"]["stored"],
+        json!(true),
+        "deleting a project not stored is never refused under the row limit"
+    );
     let changed = exec_ok(&schema, save(&ada, project(&ids[1], "Changed"), Utc::now())).await;
     assert_eq!(changed["saveProject"]["stored"], json!(true));
-    let revived = exec_ok(&schema, save(&ada, project(&ids[0], "Revived"), Utc::now())).await;
-    assert_eq!(revived["saveProject"]["stored"], json!(true));
-    assert_eq!(rows(&ctx, &ada).await, 100);
+
+    exec_ok(&schema, delete(&ada, &ids[0], Utc::now())).await;
+    let replacement = exec_ok(&schema, save(&ada, project(&new_id(), "New"), Utc::now())).await;
+    assert_eq!(replacement["saveProject"]["stored"], json!(true));
+    let (code, message) =
+        exec_err(&schema, save(&ada, project(&ids[0], "Revived"), Utc::now())).await;
+    assert_eq!(code, "VALIDATION");
+    assert_eq!(message, "A person keeps at most 100 projects");
+    assert_eq!(rows(&ctx, &ada).await, 102);
 }
 
 /// A refused project stores nothing and the message names the check.

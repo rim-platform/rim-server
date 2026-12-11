@@ -7,7 +7,9 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
 use rim_core::host::model::UserKind;
-use rim_core::projects::model::{Project, ProjectId, ProjectLink, ProjectPlace, ProjectWrite};
+use rim_core::projects::model::{
+    Project, ProjectId, ProjectLimits, ProjectLink, ProjectPlace, ProjectWrite,
+};
 use rim_core::projects::repository::ProjectRepository;
 use rim_core::user::model::UserId;
 use rim_services::projects::dto::{ProjectDto, ProjectSavedDto};
@@ -16,8 +18,20 @@ use rim_services::projects::service::ProjectService;
 use rim_services::{Actor, ServiceError, ServiceResult};
 use uuid::Uuid;
 
-/// The most projects a person keeps, deleted ones counted until they are purged.
+/// The most projects a person keeps that are not deleted.
 pub(crate) const MAX_PROJECTS: u64 = 100;
+/// The most projects a person keeps, deleted ones counted until they are purged.
+pub(crate) const MAX_PROJECT_ROWS: u64 = 1000;
+/// Both limits, as the repository checks them.
+const LIMITS: ProjectLimits = ProjectLimits {
+    live: MAX_PROJECTS,
+    rows: MAX_PROJECT_ROWS,
+};
+/// The refusal of a save that would make a project live past [`MAX_PROJECTS`].
+const TOO_MANY_LIVE: &str = "A person keeps at most 100 projects";
+/// The refusal of a save or deletion that would add a row past [`MAX_PROJECT_ROWS`].
+const TOO_MANY_ROWS: &str =
+    "A person keeps at most 1000 projects, deleted ones counted for 90 days";
 /// The most characters of a project's name and of a link's label, after trimming.
 const MAX_TEXT_CHARS: usize = 80;
 /// The most workspaces a project holds.
@@ -68,20 +82,19 @@ impl DefaultProjectService {
         let edited_at = edited_at.min(Utc::now());
         match self
             .repo
-            .save_unless_newer(user_id, project_id, project, edited_at, MAX_PROJECTS)
+            .save_unless_newer(user_id, project_id, project, edited_at, LIMITS)
             .await?
         {
-            ProjectWrite::Stored(stored) => Ok(ProjectSavedDto {
+            ProjectWrite::Stored(row) => Ok(ProjectSavedDto {
                 stored: true,
-                project: stored.into(),
+                project: row.into(),
             }),
-            ProjectWrite::Kept(stored) => Ok(ProjectSavedDto {
+            ProjectWrite::Kept(row) => Ok(ProjectSavedDto {
                 stored: false,
-                project: stored.into(),
+                project: row.into(),
             }),
-            ProjectWrite::Full => Err(invalid(
-                "A person keeps at most 100 projects, deleted ones counted for 90 days",
-            )),
+            ProjectWrite::TooManyLive => Err(invalid(TOO_MANY_LIVE)),
+            ProjectWrite::TooManyRows => Err(invalid(TOO_MANY_ROWS)),
         }
     }
 }
@@ -595,10 +608,14 @@ mod tests {
         let edited_at = Utc::now() - Duration::minutes(5);
         let mut repo = repo_of(UserKind::Local);
         repo.expect_save_unless_newer()
-            .withf(move |_, _, project, at, max| {
+            .withf(move |_, _, project, at, limits| {
                 project.as_ref().is_some_and(|p| p.name == "Launch")
                     && *at == edited_at
-                    && *max == MAX_PROJECTS
+                    && *limits
+                        == ProjectLimits {
+                            live: 100,
+                            rows: 1000,
+                        }
             })
             .returning(|user_id, project_id, project, at, _| {
                 Box::pin(async move {
@@ -671,7 +688,7 @@ mod tests {
     async fn a_deletion_stores_no_project() {
         let mut repo = repo_of(UserKind::Local);
         repo.expect_save_unless_newer()
-            .withf(|_, _, project, _, max| project.is_none() && *max == MAX_PROJECTS)
+            .withf(|_, _, project, _, limits| project.is_none() && *limits == LIMITS)
             .returning(|user_id, project_id, project, at, _| {
                 Box::pin(async move {
                     Ok(ProjectWrite::Stored(stored_row(
@@ -694,26 +711,42 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn a_new_project_past_the_limit_is_refused() {
-        let mut repo = repo_of(UserKind::Local);
-        repo.expect_save_unless_newer()
-            .returning(|_, _, _, _, _| Box::pin(async { Ok(ProjectWrite::Full) }));
-        let service = DefaultProjectService::new(Arc::new(repo));
-        let err = service.save_project(cmd()).await.expect_err("refused");
-        assert!(
-            matches!(&err, ServiceError::Validation(m)
-                if m == "A person keeps at most 100 projects, deleted ones counted for 90 days"),
-            "{err:?}"
-        );
-        let err = service
-            .delete_project(DeleteProjectCmd {
-                actor: Actor::new(UserId::new()),
-                id: ProjectId::new(),
-                edited_at: Utc::now(),
-            })
-            .await
-            .expect_err("refused");
-        assert!(matches!(err, ServiceError::Validation(_)));
+    async fn each_limit_is_refused_with_its_own_message() {
+        for (write, expected) in [
+            (
+                ProjectWrite::TooManyLive,
+                "A person keeps at most 100 projects",
+            ),
+            (
+                ProjectWrite::TooManyRows,
+                "A person keeps at most 1000 projects, deleted ones counted for 90 days",
+            ),
+        ] {
+            let mut repo = repo_of(UserKind::Local);
+            repo.expect_save_unless_newer()
+                .returning(move |_, _, _, _, _| {
+                    let write = write.clone();
+                    Box::pin(async move { Ok(write) })
+                });
+            let service = DefaultProjectService::new(Arc::new(repo));
+            let err = service.save_project(cmd()).await.expect_err("refused");
+            assert!(
+                matches!(&err, ServiceError::Validation(m) if m == expected),
+                "{err:?}"
+            );
+            let err = service
+                .delete_project(DeleteProjectCmd {
+                    actor: Actor::new(UserId::new()),
+                    id: ProjectId::new(),
+                    edited_at: Utc::now(),
+                })
+                .await
+                .expect_err("refused");
+            assert!(
+                matches!(&err, ServiceError::Validation(m) if m == expected),
+                "{err:?}"
+            );
+        }
     }
 
     #[tokio::test]

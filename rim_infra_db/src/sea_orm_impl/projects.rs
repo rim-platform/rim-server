@@ -2,7 +2,7 @@ use async_trait::async_trait;
 use chrono::{DateTime, Utc};
 use entity::{person_project, user};
 use rim_core::host::model::UserKind;
-use rim_core::projects::model::{Project, ProjectId, ProjectWrite, StoredProject};
+use rim_core::projects::model::{Project, ProjectId, ProjectLimits, ProjectWrite, StoredProject};
 use rim_core::projects::repository::ProjectRepository;
 use rim_core::repository::error::{RepoError, RepoErrorKind, RepoResult};
 use rim_core::user::model::UserId;
@@ -59,7 +59,25 @@ fn statement(sql: &str, values: Vec<sea_orm::Value>) -> Statement {
 enum RawWrite {
     Stored(person_project::Model),
     Kept(person_project::Model),
-    Full,
+    TooManyLive,
+    TooManyRows,
+}
+
+/// How many of the person's rows match `filter`, inside the transaction.
+async fn count_rows(
+    txn: &sea_orm::DatabaseTransaction,
+    user: Uuid,
+    filter: &str,
+) -> Result<i64, DbErr> {
+    Ok(txn
+        .query_one_raw(statement(
+            &format!("SELECT count(*) AS n FROM person_project WHERE user_id = $1{filter}"),
+            vec![user.into()],
+        ))
+        .await?
+        .map(|row| row.try_get::<i64>("", "n"))
+        .transpose()?
+        .unwrap_or(0))
 }
 
 #[async_trait]
@@ -93,7 +111,7 @@ impl ProjectRepository for SeaOrmProjectRepository {
         project_id: ProjectId,
         project: Option<Project>,
         edited_at: DateTime<Utc>,
-        max_projects: u64,
+        limits: ProjectLimits,
     ) -> RepoResult<ProjectWrite> {
         let user: Uuid = user_id.into();
         let id: Uuid = project_id.into();
@@ -105,7 +123,8 @@ impl ProjectRepository for SeaOrmProjectRepository {
                 RepoError::with_message(RepoErrorKind::InvalidData, "a project is unwritable")
             })?;
         let edited_at: DateTimeWithTimeZone = edited_at.into();
-        let max = i64::try_from(max_projects).unwrap_or(i64::MAX);
+        let max_live = i64::try_from(limits.live).unwrap_or(i64::MAX);
+        let max_rows = i64::try_from(limits.rows).unwrap_or(i64::MAX);
         let raw = self
             .db
             .transaction::<_, RawWrite, DbErr>(move |txn| {
@@ -125,23 +144,17 @@ impl ProjectRepository for SeaOrmProjectRepository {
                         ))
                         .one(txn)
                         .await?;
-                    match stored {
-                        Some(row) if row.edited_at > edited_at => return Ok(RawWrite::Kept(row)),
-                        Some(_) => {}
-                        None => {
-                            let held = txn
-                                .query_one_raw(statement(
-                                    "SELECT count(*) AS n FROM person_project WHERE user_id = $1",
-                                    vec![user.into()],
-                                ))
-                                .await?
-                                .map(|row| row.try_get::<i64>("", "n"))
-                                .transpose()?
-                                .unwrap_or(0);
-                            if held >= max {
-                                return Ok(RawWrite::Full);
-                            }
-                        }
+                    if let Some(row) = &stored
+                        && row.edited_at > edited_at
+                    {
+                        return Ok(RawWrite::Kept(row.clone()));
+                    }
+                    let makes_live = !deleted && stored.as_ref().is_none_or(|row| row.deleted);
+                    if makes_live && count_rows(txn, user, " AND NOT deleted").await? >= max_live {
+                        return Ok(RawWrite::TooManyLive);
+                    }
+                    if stored.is_none() && count_rows(txn, user, "").await? >= max_rows {
+                        return Ok(RawWrite::TooManyRows);
                     }
                     let row = person_project::Entity::find()
                         .from_raw_sql(statement(
@@ -177,7 +190,8 @@ impl ProjectRepository for SeaOrmProjectRepository {
         Ok(match raw {
             RawWrite::Stored(row) => ProjectWrite::Stored(to_domain(row)?),
             RawWrite::Kept(row) => ProjectWrite::Kept(to_domain(row)?),
-            RawWrite::Full => ProjectWrite::Full,
+            RawWrite::TooManyLive => ProjectWrite::TooManyLive,
+            RawWrite::TooManyRows => ProjectWrite::TooManyRows,
         })
     }
 

@@ -9,7 +9,9 @@ use chrono::{DateTime, Duration, DurationRound, Utc};
 use migration::{Migrator, MigratorTrait};
 use rim_core::account_deletion::repository::AccountDeletionRepository;
 use rim_core::host::model::UserKind;
-use rim_core::projects::model::{Project, ProjectId, ProjectLink, ProjectPlace, ProjectWrite};
+use rim_core::projects::model::{
+    Project, ProjectId, ProjectLimits, ProjectLink, ProjectPlace, ProjectWrite,
+};
 use rim_core::projects::repository::ProjectRepository;
 use rim_core::user::model::UserId;
 use rim_infra_db::sea_orm_impl::account_deletion::SeaOrmAccountDeletionRepository;
@@ -18,7 +20,13 @@ use sea_orm::prelude::Uuid;
 use sea_orm::{ConnectionTrait, DbBackend, Statement};
 
 const MIGRATION_NAME: &str = "m20261211_131513_create_person_project";
-const LIMIT: u64 = 100;
+/// The limits the service uses.
+const LIMITS: ProjectLimits = ProjectLimits {
+    live: 100,
+    rows: 1000,
+};
+/// Small limits, so a test reaches them quickly.
+const SMALL: ProjectLimits = ProjectLimits { live: 3, rows: 5 };
 
 fn repo(ctx: &support::TestCtx) -> SeaOrmProjectRepository {
     SeaOrmProjectRepository::new(ctx.db.clone())
@@ -63,7 +71,7 @@ async fn save(
     project: Option<Project>,
     edited_at: DateTime<Utc>,
 ) -> ProjectWrite {
-    repo.save_unless_newer(user_id, id, project, edited_at, LIMIT)
+    repo.save_unless_newer(user_id, id, project, edited_at, LIMITS)
         .await
         .unwrap()
 }
@@ -145,42 +153,100 @@ async fn a_deletion_keeps_the_row_and_an_older_save_does_not_bring_it_back() {
     assert_eq!(stored.project, Some(revived));
 }
 
+/// Save or delete with [`SMALL`] limits and answer what happened, as a short word.
+async fn small(
+    repo: &SeaOrmProjectRepository,
+    user_id: UserId,
+    id: ProjectId,
+    live: bool,
+    edited_at: DateTime<Utc>,
+) -> &'static str {
+    let project = live.then(|| project(id, "p"));
+    match repo
+        .save_unless_newer(user_id, id, project, edited_at, SMALL)
+        .await
+        .unwrap()
+    {
+        ProjectWrite::Stored(_) => "stored",
+        ProjectWrite::Kept(_) => "kept",
+        ProjectWrite::TooManyLive => "too many live",
+        ProjectWrite::TooManyRows => "too many rows",
+    }
+}
+
 #[tokio::test]
-async fn a_new_project_past_the_limit_is_refused_and_deleted_ones_count() {
+async fn the_live_limit_counts_projects_not_deleted() {
     let ctx = support::TestCtx::new().await;
     let ada = ctx.create_user("ada").await;
     let repo = repo(&ctx);
-    let first = ProjectId::new();
-    save(&repo, ada.id, first, Some(project(first, "first")), at(5)).await;
-    let second = ProjectId::new();
-    save(&repo, ada.id, second, None, at(5)).await;
+    let [a, b, c, d, e, unknown] = std::array::from_fn(|_| ProjectId::new());
+    for id in [a, b, c] {
+        assert_eq!(small(&repo, ada.id, id, true, at(10)).await, "stored");
+    }
+    assert_eq!(small(&repo, ada.id, d, true, at(9)).await, "too many live");
+    assert_eq!(
+        small(&repo, ada.id, a, true, at(9)).await,
+        "stored",
+        "changing a live project is never refused"
+    );
+    assert_eq!(
+        small(&repo, ada.id, unknown, false, at(9)).await,
+        "stored",
+        "deleting a project not stored keeps a tombstone"
+    );
 
-    let id = ProjectId::new();
+    assert_eq!(small(&repo, ada.id, c, false, at(8)).await, "stored");
     assert_eq!(
-        repo.save_unless_newer(ada.id, id, Some(project(id, "third")), at(1), 2)
-            .await
-            .unwrap(),
-        ProjectWrite::Full
+        small(&repo, ada.id, d, true, at(7)).await,
+        "stored",
+        "a deletion frees a place for a new project"
     );
     assert_eq!(
-        repo.save_unless_newer(ada.id, id, None, at(1), 2)
-            .await
-            .unwrap(),
-        ProjectWrite::Full
+        small(&repo, ada.id, c, true, at(6)).await,
+        "too many live",
+        "a deleted project brought back counts as live"
     );
-    assert!(matches!(
-        repo.save_unless_newer(ada.id, first, Some(project(first, "again")), at(1), 2)
-            .await
-            .unwrap(),
-        ProjectWrite::Stored(_)
-    ));
-    assert!(matches!(
-        repo.save_unless_newer(ada.id, second, Some(project(second, "back")), at(1), 2)
-            .await
-            .unwrap(),
-        ProjectWrite::Stored(_)
-    ));
-    assert_eq!(repo.list(ada.id).await.unwrap().len(), 2);
+    assert_eq!(small(&repo, ada.id, e, true, at(6)).await, "too many live");
+    assert_eq!(small(&repo, ada.id, d, false, at(5)).await, "stored");
+    assert_eq!(small(&repo, ada.id, c, true, at(4)).await, "stored");
+
+    let listed = repo.list(ada.id).await.unwrap();
+    assert_eq!(listed.len(), 5);
+    assert_eq!(listed.iter().filter(|p| !p.deleted()).count(), 3);
+}
+
+#[tokio::test]
+async fn the_row_limit_counts_deleted_projects_and_refuses_only_new_rows() {
+    let ctx = support::TestCtx::new().await;
+    let ada = ctx.create_user("ada").await;
+    let repo = repo(&ctx);
+    let [a, b, x, y, z, w, e] = std::array::from_fn(|_| ProjectId::new());
+    for id in [a, b] {
+        assert_eq!(small(&repo, ada.id, id, true, at(10)).await, "stored");
+    }
+    for id in [x, y, z] {
+        assert_eq!(small(&repo, ada.id, id, false, at(10)).await, "stored");
+    }
+    assert_eq!(small(&repo, ada.id, w, false, at(9)).await, "too many rows");
+    assert_eq!(small(&repo, ada.id, e, true, at(9)).await, "too many rows");
+
+    assert_eq!(
+        small(&repo, ada.id, a, false, at(8)).await,
+        "stored",
+        "deleting a stored project is never refused"
+    );
+    assert_eq!(
+        small(&repo, ada.id, x, true, at(8)).await,
+        "stored",
+        "bringing a deleted project back adds no row"
+    );
+    assert_eq!(small(&repo, ada.id, b, true, at(8)).await, "stored");
+    assert_eq!(
+        small(&repo, ada.id, y, false, at(7)).await,
+        "stored",
+        "deleting a deleted project again adds no row"
+    );
+    assert_eq!(repo.list(ada.id).await.unwrap().len(), 5);
 }
 
 #[tokio::test]
@@ -193,8 +259,17 @@ async fn saves_at_once_never_pass_the_limit_and_keep_the_later_edit() {
             let repo = Arc::clone(&repo);
             tokio::spawn(async move {
                 let id = ProjectId::new();
-                repo.save_unless_newer(ada.id, id, Some(project(id, "p")), at(1), 5)
-                    .await
+                repo.save_unless_newer(
+                    ada.id,
+                    id,
+                    Some(project(id, "p")),
+                    at(1),
+                    ProjectLimits {
+                        live: 5,
+                        rows: 1000,
+                    },
+                )
+                .await
             })
         })
         .collect();
@@ -213,14 +288,14 @@ async fn saves_at_once_never_pass_the_limit_and_keep_the_later_edit() {
         let a = tokio::spawn({
             let repo = Arc::clone(&repo);
             async move {
-                repo.save_unless_newer(ada.id, id, Some(project(id, "late")), late, LIMIT)
+                repo.save_unless_newer(ada.id, id, Some(project(id, "late")), late, LIMITS)
                     .await
             }
         });
         let b = tokio::spawn({
             let repo = Arc::clone(&repo);
             async move {
-                repo.save_unless_newer(ada.id, id, Some(project(id, "early")), early, LIMIT)
+                repo.save_unless_newer(ada.id, id, Some(project(id, "early")), early, LIMITS)
                     .await
             }
         });
