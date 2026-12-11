@@ -30,6 +30,14 @@ tag `v<version>`, the version every crate in the workspace carries.
   `workspace.switch_project`, `agents.brief_project` and `agents.wrap_up_project`. The first three
   are in a new category, `Projects`. No macro step can name the two `agents.` ones.
 - `docs/home-layout.md` has the box kind `project`.
+- Projects sync between a person's devices: a project's id, name, places and links are kept at the
+  person's home server (`projects`, `saveProject`, `deleteProject`, the types `Project`,
+  `ProjectLink`, `ProjectsAnswer`, `SaveProjectAnswer`, `ProjectInput` and `ProjectLinkInput`,
+  `docs/projects.md`). The edit made last wins per project, a deleted project stays deleted against
+  older edits for 90 days, and a person keeps at most 100. Its folder, agent program, notes, briefs
+  and agent identities stay on the device (`docs/specs/agent-data-flow-v1.md`, "Projects"). Listed
+  in `serverInfo.capabilities` as `projects`. A new hourly job removes old deletions and counts them
+  in `rim_deleted_projects_purged_total`.
 
 ### Security
 

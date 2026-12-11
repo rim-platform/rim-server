@@ -43,7 +43,8 @@ making it easy to start and reliable to keep open. New features are few, and ser
   plugin, webhook or agent without help.
 - Move RIM's own development into a RIM workspace, so every feature is used daily.
 - Add **projects** to the desktop app: a person's own grouping of workspaces, channels, a folder and
-  agent sessions, which shows what is new and where they stopped. A handoff note says what comes
+  agent sessions, which shows what is new and where they stopped. Its workspaces, channels and links
+  sync between the person's devices through their home server (`docs/projects.md`). A handoff note says what comes
   next, and an agent can brief them from it. The contract is `docs/specs/agent-data-flow-v1.md`,
   "Projects".
 - Maintain the early `0.0.x` releases through the release checklist

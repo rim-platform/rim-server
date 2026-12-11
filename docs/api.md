@@ -428,7 +428,7 @@ pending, and on every other user), and `cancelAccountDeletion` keeps the account
 whether a deletion was pending. Both mutations need a session and the CSRF header.
 
 When the grace period ends, the hourly purge removes the account's sessions, devices, keys,
-memberships and join requests, plaintext messages and files, every avatar file it stored, settings and personal
+memberships and join requests, plaintext messages and files, every avatar file it stored, settings, projects and personal
 automations, and frees its username. The user row stays as a tombstone: `deleted-` and the start of its id as the username,
 "Deleted account" as the display name, no email, password or key. It cannot sign in and is in no
 member list or search result. It stays the author of the account's encrypted messages, which are
@@ -772,7 +772,8 @@ each list.
   `previewWebhookFormat`; `webhook_test_sessions`: `startWebhookTestSession`, `endWebhookTestSession`,
   `webhookTestDeliveries`, `CreateIncomingWebhookInput.testSessionId` and
   `CreatedIncomingWebhook.keptTestUrl`; `home_layout`: `HomeLayout`, `HomeLayoutSaved`,
-  `homeLayout`, `saveHomeLayout` and `resetHomeLayout`; `app_command_keybinds`: `createKeybind`
+  `homeLayout`, `saveHomeLayout` and `resetHomeLayout`; `projects`: `Project`, `ProjectsAnswer`,
+  `SaveProjectAnswer`, `projects`, `saveProject` and `deleteProject`; `app_command_keybinds`: `createKeybind`
   and `updateKeybind` accept app command ids, `command_model.md` App Commands; `account_macros`:
   macro steps naming app and plugin commands, `UserCommandStep.ask`, `UserCommand.aiCallable`,
   `UserCommand.nlDescription`, `UserCommand.intentSamples`, the same fields of the user command
@@ -1049,6 +1050,22 @@ need the CSRF header.
 A person from another server gets `FORBIDDEN` from all three. The mutations count against
 `RIM_RATE_MUTATIONS_PER_MIN_PER_SESSION` like any other and write no audit entry. Present when
 `serverInfo.capabilities` lists `home_layout`.
+
+### Projects
+
+A signed-in person's projects, kept on their home server so they sync between their devices
+(`projects.md` has the format, the checks and the rules). Each root needs a session; the mutations
+need the CSRF header.
+
+| Root | Does |
+|---|---|
+| `projects: ProjectsAnswer!` | The caller's projects, `{ projects: [Project!]! }`, deleted ones included. A `Project` is `{ id: ID!, name: String, places: JSON, links: [ProjectLink!], editedAt: DateTime!, deleted: Boolean! }`, with `name`, `places` and `links` null when it was deleted; a `ProjectLink` is `{ label: String!, url: String! }`. |
+| `saveProject(project: ProjectInput!, editedAt: DateTime!): SaveProjectAnswer!` | Stores the project, `{ id: ID!, name: String!, places: JSON!, links: [ProjectLinkInput!]! }`, unless the stored one, deleted or not, has a later `editedAt`, an `editedAt` later than the server's clock counting as the clock. Answers `{ kept: Boolean!, project: Project! }`: `kept` true with the project just stored, or false with the stored one that was kept. `VALIDATION` names the check a project fails, and refuses a new project past 100. |
+| `deleteProject(id: ID!, editedAt: DateTime!): SaveProjectAnswer!` | Marks the project deleted by the same rule, so an older save doesn't bring it back. |
+
+A person from another server gets `FORBIDDEN` from all three. The mutations count against
+`RIM_RATE_MUTATIONS_PER_MIN_PER_SESSION` like any other and write no audit entry. Present when
+`serverInfo.capabilities` lists `projects`.
 
 ### Macros
 

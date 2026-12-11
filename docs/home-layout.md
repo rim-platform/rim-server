@@ -73,8 +73,9 @@ A quick action follows the rules of a personal keybind (`keybind_model.md`): any
 command, with preset arguments of at most 4096 bytes. Pressing it runs the command as the person's
 own click, so a command that asks for confirmation still asks.
 
-A project is kept on one device (`specs/agent-data-flow-v1.md`, "Projects"), so `projectId` is all
-the layout says about it: never its name, its channels or its text. A device without that project
+`projectId` is all the layout says about a project: never its name, its channels or its text. The
+project itself may sync between the person's devices on its own (`projects.md`); its notes and
+briefs stay on one device (`specs/agent-data-flow-v1.md`, "Projects"). A device without that project
 shows one line in the box's place.
 
 A client keeps a box of a kind it doesn't know in its place, as one line saying it needs a newer
