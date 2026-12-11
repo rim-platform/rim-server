@@ -136,6 +136,7 @@ pub struct DefaultAppServiceProvider {
         Arc<dyn rim_services::account_password::service::AccountPasswordService>,
     session_key_service: Arc<dyn rim_services::session_key::service::SessionKeyService>,
     home_layout_service: Arc<dyn rim_services::home_layout::service::HomeLayoutService>,
+    project_service: Arc<dyn rim_services::projects::service::ProjectService>,
 }
 
 impl DefaultAppServiceProvider {
@@ -589,6 +590,12 @@ impl DefaultAppServiceProvider {
                     rim_infra_db::DbHandle::from(db.clone()),
                 ),
             )));
+        let project_service: Arc<dyn rim_services::projects::service::ProjectService> =
+            Arc::new(crate::projects::DefaultProjectService::new(Arc::new(
+                rim_infra_db::sea_orm_impl::projects::SeaOrmProjectRepository::new(
+                    rim_infra_db::DbHandle::from(db.clone()),
+                ),
+            )));
 
         Self {
             audit_log_service,
@@ -634,6 +641,7 @@ impl DefaultAppServiceProvider {
             account_password_service,
             session_key_service,
             home_layout_service,
+            project_service,
         }
     }
 
@@ -807,5 +815,9 @@ impl AppServiceProvider for DefaultAppServiceProvider {
         &self,
     ) -> Arc<dyn rim_services::home_layout::service::HomeLayoutService> {
         Arc::clone(&self.home_layout_service)
+    }
+
+    fn project_service(&self) -> Arc<dyn rim_services::projects::service::ProjectService> {
+        Arc::clone(&self.project_service)
     }
 }

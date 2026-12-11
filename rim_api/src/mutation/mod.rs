@@ -43,6 +43,7 @@ pub(crate) mod notification;
 pub(crate) mod pipeline;
 pub(crate) mod presence;
 pub(crate) mod profile;
+pub(crate) mod projects;
 pub(crate) mod public_join_link;
 pub(crate) mod relay;
 pub(crate) mod remote_workspace;
@@ -142,4 +143,5 @@ pub(crate) struct MutationGroup10(
     workspace::WorkspaceMembershipMutations,
     bot::BotMutations,
     home_layout::HomeLayoutMutations,
+    projects::ProjectMutations,
 );

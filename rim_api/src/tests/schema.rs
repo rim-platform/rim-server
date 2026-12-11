@@ -249,6 +249,7 @@ async fn server_info_lists_its_capabilities() {
         "account_macros",
         "command_initiator_ui",
         "command_relative_minutes",
+        "projects",
     ] {
         assert!(
             capabilities.contains(&serde_json::json!(capability)),
@@ -674,7 +675,7 @@ fn bot_sdl_matches_the_contract() {
          incomingWebhooks(serverId: ID!): [IncomingWebhook!]! webhookFormats: \
          [WebhookFormatInfo!]! previewWebhookFormat(serverId: ID!, template: JSON!, headers: \
          [WebhookHeaderInput!]!, body: String!): WebhookFormatPreview! webhookTestDeliveries(sessionId: \
-         ID!, after: Int): WebhookTestDeliveries! homeLayout: HomeLayout }",
+         ID!, after: Int): WebhookTestDeliveries! homeLayout: HomeLayout",
         "createBot(input: CreateBotInput!): CreatedBot! updateBot(input: UpdateBotInput!): Bot! \
          deactivateBot(botUserId: ID!): Bot! createBotToken(botUserId: ID!, label: String!): \
          CreatedBotToken! revokeBotToken(tokenId: ID!): BotToken! createIncomingWebhook(input: \
@@ -714,16 +715,36 @@ fn bot_sdl_matches_the_contract() {
     }
 }
 
-/// The Home layout roots, appended last, and the types they answer.
+/// The Home layout roots, followed by the project roots, and the types they answer.
 #[test]
 fn home_layout_sdl_matches_the_contract() {
     let sdl = compact_sdl_without_descriptions(&test_sdl());
     for expected in [
-        "homeLayout: HomeLayout }",
+        "homeLayout: HomeLayout projects: ProjectsAnswer! }",
         "saveHomeLayout(layout: JSON!, editedAt: DateTime!): HomeLayoutSaved! \
-         resetHomeLayout: Boolean! }",
+         resetHomeLayout: Boolean! saveProject(",
         "type HomeLayout { layout: JSON! editedAt: DateTime! updatedAt: DateTime! }",
         "type HomeLayoutSaved { kept: Boolean! layout: HomeLayout! }",
+    ] {
+        assert!(sdl.contains(expected), "SDL lacks `{expected}`");
+    }
+}
+
+/// The project roots, appended last, and the types they answer.
+#[test]
+fn projects_sdl_matches_the_contract() {
+    let sdl = compact_sdl_without_descriptions(&test_sdl());
+    for expected in [
+        "projects: ProjectsAnswer! }",
+        "saveProject(project: ProjectInput!, editedAt: DateTime!): SaveProjectAnswer! \
+         deleteProject(id: ID!, editedAt: DateTime!): SaveProjectAnswer! }",
+        "type Project { id: ID! name: String places: JSON links: [ProjectLink!] editedAt: \
+         DateTime! deleted: Boolean! }",
+        "type ProjectLink { label: String! url: String! }",
+        "type ProjectsAnswer { projects: [Project!]! }",
+        "type SaveProjectAnswer { kept: Boolean! project: Project! }",
+        "input ProjectInput { id: ID! name: String! places: JSON! links: [ProjectLinkInput!]! }",
+        "input ProjectLinkInput { label: String! url: String! }",
     ] {
         assert!(sdl.contains(expected), "SDL lacks `{expected}`");
     }

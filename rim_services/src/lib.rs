@@ -38,6 +38,7 @@ pub mod operator;
 pub mod pin;
 pub mod pipeline;
 pub mod presence;
+pub mod projects;
 pub mod provider;
 // pub: rim_infra_services implements it, rim_api serves it.
 pub mod public_join_link;

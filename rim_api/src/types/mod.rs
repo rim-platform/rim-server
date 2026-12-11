@@ -29,6 +29,7 @@ pub(crate) mod moderation;
 pub(crate) mod notification;
 pub(crate) mod pagination;
 pub(crate) mod pipeline;
+pub(crate) mod projects;
 pub(crate) mod public_join_link;
 pub(crate) mod relay;
 pub(crate) mod remote_workspace;
@@ -129,6 +130,9 @@ pub use pipeline::{
     CreatePipelineInput, PipelineActionGql, PipelineActionInput, PipelineFilterConditionGql,
     PipelineFilterConditionInput, PipelineFilterGql, PipelineFilterInput, PipelineGql,
     PipelineTriggerGql, PipelineTriggerInput, PipelineTriggerKindGql, UpdatePipelineInput,
+};
+pub use projects::{
+    Project, ProjectInput, ProjectLink, ProjectLinkInput, ProjectsAnswer, SaveProjectAnswer,
 };
 pub use public_join_link::{
     JoinByPublicLinkOutcomeGql, JoinByPublicLinkPayload, JoinRequest, JoinRequestCursorInput,

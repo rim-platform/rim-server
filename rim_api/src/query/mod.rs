@@ -41,6 +41,7 @@ pub(crate) mod notification;
 pub(crate) mod pipeline;
 pub(crate) mod presence;
 pub(crate) mod profile;
+pub(crate) mod projects;
 pub(crate) mod public_join_link;
 pub(crate) mod relay;
 pub(crate) mod remote_workspace;
@@ -137,4 +138,4 @@ pub(crate) struct QueryGroup9(
 );
 
 #[derive(MergedObject, Default)]
-pub(crate) struct QueryGroup10(home_layout::HomeLayoutQueries);
+pub(crate) struct QueryGroup10(home_layout::HomeLayoutQueries, projects::ProjectQueries);

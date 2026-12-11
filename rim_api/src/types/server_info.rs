@@ -37,6 +37,7 @@ pub const CAPABILITIES: &[&str] = &[
     "command_initiator_ui",
     "command_relative_minutes",
     "message_posted_via",
+    "projects",
 ];
 
 /// The running server build, the API version it speaks and the optional features it runs.

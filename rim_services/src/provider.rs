@@ -95,4 +95,6 @@ pub trait AppServiceProvider: Send + Sync {
     fn session_key_service(&self) -> Arc<dyn crate::session_key::service::SessionKeyService>;
     /// The signed-in person's Home layout.
     fn home_layout_service(&self) -> Arc<dyn crate::home_layout::service::HomeLayoutService>;
+    /// The signed-in person's projects.
+    fn project_service(&self) -> Arc<dyn crate::projects::service::ProjectService>;
 }

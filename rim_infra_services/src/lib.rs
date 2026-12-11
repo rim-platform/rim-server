@@ -83,6 +83,7 @@ pub(crate) mod pipeline;
 pub(crate) mod plugin_bundle;
 pub(crate) mod plugin_bundle_fetch;
 pub mod presence;
+pub(crate) mod projects;
 pub(crate) mod provider;
 pub(crate) mod public_join_link;
 pub mod quota;
