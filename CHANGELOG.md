@@ -35,10 +35,10 @@ tag `v<version>`, the version every crate in the workspace carries.
   `ProjectLink`, `ProjectsAnswer`, `SaveProjectAnswer`, `ProjectInput` and `ProjectLinkInput`,
   `docs/projects.md`). The edit made last wins per project, a deleted project stays deleted against
   older edits for 90 days, and a person keeps at most 100 live projects and 1000 with the deleted
-  ones. Its folder, agent program, notes, briefs
-  and agent identities stay on the device (`docs/specs/agent-data-flow-v1.md`, "Projects"). Listed
-  in `serverInfo.capabilities` as `projects`. A new hourly job removes old deletions and counts them
-  in `rim_deleted_projects_purged_total`.
+  ones. Its folder, agent program, notes, briefs and agent identities stay on the device
+  (`docs/specs/agent-data-flow-v1.md`, "Projects"). Listed in `serverInfo.capabilities` as
+  `projects`. A new hourly job removes old deletions and counts them in
+  `rim_deleted_projects_purged_total`.
 
 ### Security
 
