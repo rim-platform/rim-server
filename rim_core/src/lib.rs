@@ -37,6 +37,8 @@ pub mod notification;
 pub mod notification_preference;
 pub mod pipeline;
 pub mod principal;
+// pub: rim_infra_db stores it, rim_services and rim_infra_services check and answer it.
+pub mod projects;
 // pub: rim_infra_db stores it, rim_services and rim_infra_services apply it, rim_api shows it.
 pub mod public_join_link;
 pub mod relay;

@@ -52,6 +52,8 @@ pub const REMOTE_IDENTITIES_PURGED: &str = "rim_remote_identities_purged_total";
 pub const PEER_PINS_FORGOTTEN: &str = "rim_peer_pins_forgotten_total";
 /// Revoked and expired sessions the hourly purge deleted.
 pub const SESSIONS_PURGED: &str = "rim_sessions_purged_total";
+/// Rows of deleted projects the hourly purge removed.
+pub const DELETED_PROJECTS_PURGED: &str = "rim_deleted_projects_purged_total";
 
 /// Register the help text and units of the metrics above with the installed recorder.
 pub fn describe() {
@@ -167,6 +169,11 @@ pub fn describe() {
         Unit::Count,
         "Revoked and expired sessions the hourly purge deleted."
     );
+    describe_counter!(
+        DELETED_PROJECTS_PURGED,
+        Unit::Count,
+        "Rows of deleted projects the hourly purge removed."
+    );
 }
 
 /// Count one newly committed message.
@@ -233,6 +240,11 @@ pub fn peer_pins_forgotten(n: u64) {
 /// Count `n` revoked or expired sessions the purge deleted.
 pub fn sessions_purged(n: u64) {
     counter!(SESSIONS_PURGED).increment(n);
+}
+
+/// Count `n` rows of deleted projects the purge removed.
+pub fn deleted_projects_purged(n: u64) {
+    counter!(DELETED_PROJECTS_PURGED).increment(n);
 }
 
 /// Set the audit retention gauge; `None` (keep forever) is recorded as 0.

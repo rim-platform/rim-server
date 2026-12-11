@@ -167,6 +167,10 @@ no format of its own keeps working.
 to edit it, and a save it sends before it notices is refused as an unknown field and says the
 layout wasn't saved. The stored layouts are untouched and come back with the next upgrade.
 
+**Projects.** The table stays, but an older binary has no `projects`, `saveProject` or
+`deleteProject`, doesn't list `projects` and doesn't purge old deletions, so projects don't sync
+between devices there. The stored projects are untouched and come back with the next upgrade.
+
 **Further back.** Restore the backup taken before the upgrade (`docs/self-hosting.md`,
 "Restore"). Everything written since that backup is lost.
 

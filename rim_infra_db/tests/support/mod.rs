@@ -234,6 +234,7 @@ TRUNCATE TABLE
   peer_key_log_entry,
   peer_server,
   peer_server_forgotten,
+  person_project,
   pipeline,
   plugin_bundle,
   profile_card,

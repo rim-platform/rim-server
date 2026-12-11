@@ -1031,6 +1031,17 @@ pub async fn build_app_runtime(config: &RIMConfig) -> std::io::Result<AppRuntime
             shutdown_tx.subscribe(),
         ),
     );
+    // Background task: remove the rows of projects deleted more than 90 days ago, hourly.
+    tokio::spawn(
+        rim_infra_services::scheduled_purges::run_deleted_project_purge(
+            Arc::new(
+                rim_infra_db::sea_orm_impl::projects::SeaOrmProjectRepository::new(
+                    raw_db_for_tasks.clone().into(),
+                ),
+            ),
+            shutdown_tx.subscribe(),
+        ),
+    );
     // Background task: delete revoked and expired sessions hourly.
     tokio::spawn(rim_infra_services::scheduled_purges::run_session_purge(
         Arc::clone(&repos.session_repo),

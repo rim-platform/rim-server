@@ -33,6 +33,7 @@ pub mod monitoring;
 pub mod notification;
 pub mod notification_preference;
 pub mod pipeline;
+pub mod projects;
 pub mod public_join_link;
 pub mod relay;
 pub mod relay_abuse;

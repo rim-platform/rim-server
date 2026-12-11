@@ -625,6 +625,11 @@ impl AppServiceProvider for TestAppServiceProvider {
         // No resolver test here calls it, so an unprimed mock is enough.
         Arc::new(rim_services::home_layout::service::MockHomeLayoutService::new())
     }
+
+    fn project_service(&self) -> Arc<dyn rim_services::projects::service::ProjectService> {
+        // No resolver test here calls it, so an unprimed mock is enough.
+        Arc::new(rim_services::projects::service::MockProjectService::new())
+    }
 }
 
 /// `request` on an instance where `disabled` are switched off: request data takes precedence

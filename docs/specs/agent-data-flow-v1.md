@@ -187,7 +187,8 @@ The person can also start the connection inside the desktop app.
 ## Projects
 
 A project is a person's own grouping of workspaces, channels, a folder and the agent sessions that
-belong together. It is kept on one device, and no server knows it. A session the person starts in a
+belong together. Its id, name, places and links sync between the person's devices through their home
+server; the rest of it stays on each device ("Where it is kept"). A session the person starts in a
 project follows "Agents RIM starts" and these rules.
 
 ### What agents read in a project
@@ -227,10 +228,14 @@ project follows "Agents RIM starts" and these rules.
 
 ### Where it is kept
 
-- The project, its notes and its last brief stay on this device, sealed with the account vault, and
-  reach no server. A box for the project in the Home layout holds only the project's id
-  (`docs/home-layout.md`).
-- The web app has no projects in this version.
+- A project's id, name, places and links are kept at the person's home server and sync between
+  their devices (`docs/projects.md`).
+- Its folder, agent program and model, whether its agents may read, its handoff notes, its last
+  brief and its agent identities stay on the device, sealed with the account vault, and reach no
+  server.
+- A box for the project in the Home layout holds only the project's id (`docs/home-layout.md`).
+- The web app shows projects and everything but their agent parts (sessions, Wrap up, Brief me, the
+  folder and the agent program), which need the desktop app.
 
 ## Cloud agents
 
