@@ -10,7 +10,7 @@ use super::category;
 pub(super) fn commands() -> Vec<CommandDefinitionDto> {
     let pin = CommandDefinitionDto {
         id: "chat.pin_message".to_string(),
-        title: "Pin Message".to_string(),
+        title: "Pin message".to_string(),
         description: "Pin a message in a channel.".to_string(),
         category: category::MESSAGES.to_string(),
         source_kind: CommandSourceKindDto::BuiltIn,
@@ -69,7 +69,7 @@ pub(super) fn commands() -> Vec<CommandDefinitionDto> {
     };
     let unpin = CommandDefinitionDto {
         id: "chat.unpin_message".to_string(),
-        title: "Unpin Message".to_string(),
+        title: "Unpin message".to_string(),
         description: "Unpin a pinned message.".to_string(),
         arguments: pin
             .arguments

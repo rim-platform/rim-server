@@ -16,7 +16,7 @@ pub(super) fn commands() -> Vec<CommandDefinitionDto> {
         // have already reacted.
         CommandDefinitionDto {
             id: "chat.toggle_reaction".to_string(),
-            title: "Toggle Reaction".to_string(),
+            title: "Toggle reaction".to_string(),
             description: "Add or remove an emoji reaction on a message.".to_string(),
             category: category::MESSAGES.to_string(),
             source_kind: CommandSourceKindDto::BuiltIn,

@@ -11,7 +11,7 @@ pub(super) fn commands() -> Vec<CommandDefinitionDto> {
     vec![
         CommandDefinitionDto {
             id: "workspace.open_command_palette".to_string(),
-            title: "Open Command Palette".to_string(),
+            title: "Open command palette".to_string(),
             description: "Open the command palette UI.".to_string(),
             category: category::VIEW.to_string(),
             source_kind: CommandSourceKindDto::BuiltIn,
@@ -33,7 +33,7 @@ pub(super) fn commands() -> Vec<CommandDefinitionDto> {
         },
         CommandDefinitionDto {
             id: "workspace.cycle_recent_activity".to_string(),
-            title: "Cycle Recent Activity".to_string(),
+            title: "Cycle recent activity".to_string(),
             description: "Move through recent activity targets in order.".to_string(),
             category: category::NAVIGATION.to_string(),
             source_kind: CommandSourceKindDto::BuiltIn,
@@ -81,7 +81,7 @@ pub(super) fn commands() -> Vec<CommandDefinitionDto> {
         },
         CommandDefinitionDto {
             id: "workspace.open_search".to_string(),
-            title: "Open Search".to_string(),
+            title: "Open search".to_string(),
             description: "Open the global search UI.".to_string(),
             category: category::SEARCH.to_string(),
             source_kind: CommandSourceKindDto::BuiltIn,
@@ -110,7 +110,7 @@ pub(super) fn commands() -> Vec<CommandDefinitionDto> {
         },
         CommandDefinitionDto {
             id: "workspace.search_in_channel".to_string(),
-            title: "Search in Channel".to_string(),
+            title: "Search in channel".to_string(),
             description: "Search within the current channel.".to_string(),
             category: category::SEARCH.to_string(),
             source_kind: CommandSourceKindDto::BuiltIn,
@@ -138,7 +138,7 @@ pub(super) fn commands() -> Vec<CommandDefinitionDto> {
         },
         CommandDefinitionDto {
             id: "workspace.open_marketplace".to_string(),
-            title: "Browse Plugins".to_string(),
+            title: "Browse plugins".to_string(),
             description: "Open Settings > Plugins to install plugins from a folder, a git URL or a link, and manage them.".to_string(),
             category: category::PLUGINS.to_string(),
             source_kind: CommandSourceKindDto::BuiltIn,
@@ -189,7 +189,7 @@ pub(super) fn commands() -> Vec<CommandDefinitionDto> {
         },
         CommandDefinitionDto {
             id: "workspace.toggle_sidebar".to_string(),
-            title: "Toggle Sidebar".to_string(),
+            title: "Toggle sidebar".to_string(),
             description: "Toggle the sidebar visibility.".to_string(),
             category: category::VIEW.to_string(),
             source_kind: CommandSourceKindDto::BuiltIn,
@@ -217,7 +217,7 @@ pub(super) fn commands() -> Vec<CommandDefinitionDto> {
         },
         CommandDefinitionDto {
             id: "workspace.focus_composer".to_string(),
-            title: "Focus Composer".to_string(),
+            title: "Focus composer".to_string(),
             description: "Move focus to the message composer.".to_string(),
             category: category::NAVIGATION.to_string(),
             source_kind: CommandSourceKindDto::BuiltIn,
@@ -239,7 +239,7 @@ pub(super) fn commands() -> Vec<CommandDefinitionDto> {
         },
         CommandDefinitionDto {
             id: "workspace.focus_message_list".to_string(),
-            title: "Focus Message List".to_string(),
+            title: "Focus message list".to_string(),
             description: "Move focus to the message list.".to_string(),
             category: category::NAVIGATION.to_string(),
             source_kind: CommandSourceKindDto::BuiltIn,
@@ -261,7 +261,7 @@ pub(super) fn commands() -> Vec<CommandDefinitionDto> {
         },
         CommandDefinitionDto {
             id: "workspace.navigate_to_channel".to_string(),
-            title: "Navigate to Channel".to_string(),
+            title: "Navigate to channel".to_string(),
             description: "Quick-switch to a channel by name.".to_string(),
             category: category::NAVIGATION.to_string(),
             source_kind: CommandSourceKindDto::BuiltIn,
@@ -330,7 +330,7 @@ pub(super) fn commands() -> Vec<CommandDefinitionDto> {
         },
         CommandDefinitionDto {
             id: "workspace.switch_workspace".to_string(),
-            title: "Switch Workspace".to_string(),
+            title: "Switch workspace".to_string(),
             description: "Switch to another workspace.".to_string(),
             category: category::NAVIGATION.to_string(),
             source_kind: CommandSourceKindDto::BuiltIn,
@@ -368,7 +368,7 @@ pub(super) fn commands() -> Vec<CommandDefinitionDto> {
         },
         CommandDefinitionDto {
             id: "workspace.previous_channel".to_string(),
-            title: "Previous Conversation".to_string(),
+            title: "Previous conversation".to_string(),
             description: "Navigate to the previous channel.".to_string(),
             category: category::NAVIGATION.to_string(),
             source_kind: CommandSourceKindDto::BuiltIn,
@@ -396,7 +396,7 @@ pub(super) fn commands() -> Vec<CommandDefinitionDto> {
         },
         CommandDefinitionDto {
             id: "workspace.next_channel".to_string(),
-            title: "Next Conversation".to_string(),
+            title: "Next conversation".to_string(),
             description: "Navigate to the next channel.".to_string(),
             category: category::NAVIGATION.to_string(),
             source_kind: CommandSourceKindDto::BuiltIn,
@@ -424,7 +424,7 @@ pub(super) fn commands() -> Vec<CommandDefinitionDto> {
         },
         CommandDefinitionDto {
             id: "workspace.next_unread_channel".to_string(),
-            title: "Next Unread Conversation".to_string(),
+            title: "Next unread conversation".to_string(),
             description: "Navigate to the next unread channel.".to_string(),
             category: category::NAVIGATION.to_string(),
             source_kind: CommandSourceKindDto::BuiltIn,
@@ -452,7 +452,7 @@ pub(super) fn commands() -> Vec<CommandDefinitionDto> {
         },
         CommandDefinitionDto {
             id: "workspace.close_panel".to_string(),
-            title: "Close Panel".to_string(),
+            title: "Close panel".to_string(),
             description: "Close the active panel.".to_string(),
             category: category::VIEW.to_string(),
             source_kind: CommandSourceKindDto::BuiltIn,
@@ -480,7 +480,7 @@ pub(super) fn commands() -> Vec<CommandDefinitionDto> {
         },
         CommandDefinitionDto {
             id: "workspace.reopen_last_thread".to_string(),
-            title: "Reopen Last Thread".to_string(),
+            title: "Reopen last thread".to_string(),
             description: "Reopen the most recently closed thread.".to_string(),
             category: category::MESSAGES.to_string(),
             source_kind: CommandSourceKindDto::BuiltIn,
@@ -508,7 +508,7 @@ pub(super) fn commands() -> Vec<CommandDefinitionDto> {
         },
         CommandDefinitionDto {
             id: "workspace.reload_commands".to_string(),
-            title: "Reload Commands".to_string(),
+            title: "Reload commands".to_string(),
             description: "Refresh the command registry from the server.".to_string(),
             category: category::APP.to_string(),
             source_kind: CommandSourceKindDto::BuiltIn,

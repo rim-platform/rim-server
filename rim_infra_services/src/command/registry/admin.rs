@@ -10,7 +10,7 @@ use super::category;
 pub(super) fn commands() -> Vec<CommandDefinitionDto> {
     vec![CommandDefinitionDto {
         id: "admin.invite_member".to_string(),
-        title: "Invite Member".to_string(),
+        title: "Invite member".to_string(),
         description: "Create a one-use invite link to the workspace.".to_string(),
         category: category::WORKSPACE.to_string(),
         source_kind: CommandSourceKindDto::BuiltIn,
