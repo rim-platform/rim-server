@@ -273,7 +273,7 @@ async fn commands_lose_their_agent_metadata_while_the_ai_surface_is_off() {
         Box::pin(async {
             Ok(vec![rim_services::command::dto::CommandDefinitionDto {
                 id: "chat.post_message".to_string(),
-                title: "Post Message".to_string(),
+                title: "Post message".to_string(),
                 description: "desc".to_string(),
                 category: "Chat".to_string(),
                 source_kind: rim_services::command::dto::CommandSourceKindDto::BuiltIn,

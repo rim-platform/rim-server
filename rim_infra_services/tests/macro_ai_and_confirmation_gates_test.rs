@@ -168,7 +168,7 @@ fn build_service_with_store(
 fn stub_command_definition(sensitivity: CommandSensitivityDto) -> CommandDefinitionDto {
     CommandDefinitionDto {
         id: "chat.post_message".to_string(),
-        title: "Post Message".to_string(),
+        title: "Post message".to_string(),
         description: "Post a message".to_string(),
         category: "Chat".to_string(),
         source_kind: CommandSourceKindDto::BuiltIn,

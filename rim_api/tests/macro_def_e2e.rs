@@ -550,7 +550,7 @@ async fn execute_macro_stops_at_the_first_failing_step() {
     assert_eq!(result["status"], json!("ERROR"));
     assert_eq!(
         result["message"],
-        json!("Step 2 (Post Message) failed: missing string arg `text`")
+        json!("Step 2 (Post message) failed: missing string arg `text`")
     );
     assert_eq!(f.channel_texts().await, vec!["before"]);
 }
