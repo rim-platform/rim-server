@@ -340,10 +340,10 @@ there.
 | `workspace.new_project` | New Project… | Projects | Desktop only; opens the dialog |
 | `workspace.switch_project` | Switch project… | Projects | Desktop only; opens the project menu |
 | `workspace.open_unreads` | Open Unreads | Unreads | |
-| `workspace.unreads_next` | Unreads: next message | Unreads | |
-| `workspace.unreads_previous` | Unreads: previous message | Unreads | |
-| `workspace.unreads_mark_group` | Unreads: mark conversation as read | Unreads | |
-| `workspace.unreads_open` | Unreads: open message | Unreads | |
+| `workspace.unreads_next` | Unreads: Next message | Unreads | |
+| `workspace.unreads_previous` | Unreads: Previous message | Unreads | |
+| `workspace.unreads_mark_group` | Unreads: Mark conversation as read | Unreads | |
+| `workspace.unreads_open` | Unreads: Open message | Unreads | |
 | `workspace.unreads_undo` | Unreads: Undo | Unreads | |
 | `workspace.open_home` | Open Home | Home | |
 | `workspace.edit_home` | Edit Home | Home | Not bindable: changing Home is the person's act from the palette or Home |
@@ -375,28 +375,28 @@ there.
 | `app.close_window` | Close Window | App | Desktop only; as the window's close button |
 | `settings.open.profile` | Settings: Profile | App | |
 | `settings.open.account` | Settings: Account | App | |
-| `settings.open.security` | Settings: security | App | |
+| `settings.open.security` | Settings: Security | App | |
 | `settings.open.desktop` | Settings: Desktop | App | Desktop only |
-| `settings.open.contacts` | Settings: contacts | App | |
-| `settings.open.messages` | Settings: messages | App | |
-| `settings.open.direct_messages` | Settings: direct messages | App | |
-| `settings.open.notifications` | Settings: notifications | App | |
+| `settings.open.contacts` | Settings: Contacts | App | |
+| `settings.open.messages` | Settings: Messages | App | |
+| `settings.open.direct_messages` | Settings: Direct messages | App | |
+| `settings.open.notifications` | Settings: Notifications | App | |
 | `settings.open.history` | Settings: History | App | |
-| `settings.open.keybinds` | Settings: keybinds | App | |
-| `settings.open.keyboard` | Settings: keyboard | App | |
-| `settings.open.commands` | Settings: commands | App | |
+| `settings.open.keybinds` | Settings: Keybinds | App | |
+| `settings.open.keyboard` | Settings: Keyboard | App | |
+| `settings.open.commands` | Settings: Commands | App | |
 | `settings.open.macros` | Settings: Macros | App | |
-| `settings.open.pipelines` | Settings: pipelines | App | Not in the direct space |
+| `settings.open.pipelines` | Settings: Pipelines | App | Not in the direct space |
 | `settings.open.plugins` | Settings: Plugins | App | |
 | `settings.open.plugin_ai` | Settings: Assistant's plugin commands | App | Desktop only |
 | `settings.open.state` | Settings: State | App | Not in the direct space |
 | `settings.open.emoji` | Settings: Emoji | App | Where the server has custom emoji; not in the direct space |
 | `settings.open.agents` | Settings: Agents | App | Desktop only |
 | `settings.open.agent` | Settings: Assistant | App | Desktop only |
-| `settings.open.workspace` | Settings: workspace | Workspace | Owners and moderators; not in the direct space |
-| `settings.open.workspace_moderation` | Settings: moderation | Workspace | Owners and moderators; not in the direct space |
-| `settings.open.bots` | Settings: bots & webhooks | Workspace | Those who manage the workspace's bots; not in the direct space |
-| `settings.open.moderation` | Settings: instance moderation | App | Instance operators |
+| `settings.open.workspace` | Settings: Workspace | Workspace | Owners and moderators; not in the direct space |
+| `settings.open.workspace_moderation` | Settings: Moderation | Workspace | Owners and moderators; not in the direct space |
+| `settings.open.bots` | Settings: Bots & webhooks | Workspace | Those who manage the workspace's bots; not in the direct space |
+| `settings.open.moderation` | Settings: Instance moderation | App | Instance operators |
 | `settings.open.about` | Settings: About | App | |
 | `settings.assign_keybind` | Assign Keybind… | App | Opens the keybind assigner for the focused conversation, else the open workspace |
 | `settings.back_up_history` | Back up history now | App | Desktop only |
@@ -421,8 +421,8 @@ there.
 | `chat.apply_lens` | Apply Lens… | Conversations | Channels; opens the lens picker |
 | `chat.clear_lens` | Clear Lens | Conversations | |
 | `notifications.mark_read` | Mark notification read | Notifications | The inbox's selected notification |
-| `unreads.mark_all_shown` | Unreads: mark all shown as read | Unreads | Can be undone |
-| `unreads.toggle_muted` | Unreads: show or hide muted | Unreads | |
+| `unreads.mark_all_shown` | Unreads: Mark all shown as read | Unreads | Can be undone |
+| `unreads.toggle_muted` | Unreads: Show or hide muted | Unreads | |
 | `agents.allow_in_encrypted_conversation` | Let the Assistant read this conversation… | Agents | Desktop only; always shows the warning and asks to confirm |
 | `moderation.open_reports` | Open reports | Moderation | Owners and moderators |
 | `moderation.resolve_report` | Resolve report… | Moderation | Owners and moderators; opens a report picker |
