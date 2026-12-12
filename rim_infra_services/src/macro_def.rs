@@ -2426,12 +2426,12 @@ mod tests {
         );
     }
 
-    /// A command service whose `get_command` answers a definition titled "Post Message".
+    /// A command service whose `get_command` answers a definition titled "Post message".
     fn post_message_definition(cmd_svc: &mut MockCommandService) {
         cmd_svc.expect_get_command().returning(|query| {
             let (_, mut definition) =
                 step_definition(&query.command_id, false, CommandSensitivityDto::Mutating);
-            definition.title = "Post Message".to_string();
+            definition.title = "Post message".to_string();
             Box::pin(async move { Ok(Some(definition)) })
         });
     }
@@ -2496,7 +2496,7 @@ mod tests {
         assert_eq!(result.status, CommandResultStatusDto::Error);
         assert_eq!(
             result.message,
-            "Step 2 (Post Message) failed: missing string arg `text`"
+            "Step 2 (Post message) failed: missing string arg `text`"
         );
     }
 
@@ -2553,7 +2553,7 @@ mod tests {
         let result = svc.execute_macro(run_macro(actor, macro_id)).await.unwrap();
 
         assert_eq!(result.status, CommandResultStatusDto::Error);
-        assert_eq!(result.message, "Step 1 (Post Message) failed: boom");
+        assert_eq!(result.message, "Step 1 (Post message) failed: boom");
     }
 
     #[test]

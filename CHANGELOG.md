@@ -68,6 +68,7 @@ tag `v<version>`, the version every crate in the workspace carries.
 
 ### Changed
 
+- Command titles are in sentence case, like the rest of the app: "Mark all as read", "Set status…". Command ids are unchanged, so keybinds and macros keep working.
 - Self-hosting page: how to try a server on your own computer, how the first account becomes an
   operator, what memory and disk a server needs, and which cosign verifies the images.
 

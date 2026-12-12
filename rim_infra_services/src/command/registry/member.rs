@@ -12,7 +12,7 @@ pub(super) fn commands() -> Vec<CommandDefinitionDto> {
     // The executor is in `executor/member.rs`.
     vec![CommandDefinitionDto {
         id: "chat.list_members".to_string(),
-        title: "List Members".to_string(),
+        title: "List members".to_string(),
         description: "List all members of a workspace.".to_string(),
         category: category::WORKSPACE.to_string(),
         source_kind: CommandSourceKindDto::BuiltIn,

@@ -8,7 +8,7 @@ async fn commands_query_returns_command_definitions() {
         Box::pin(async {
             Ok(vec![rim_services::command::dto::CommandDefinitionDto {
                 id: "chat.post_message".to_string(),
-                title: "Post Message".to_string(),
+                title: "Post message".to_string(),
                 description: "desc".to_string(),
                 category: "Chat".to_string(),
                 source_kind: rim_services::command::dto::CommandSourceKindDto::BuiltIn,
@@ -91,7 +91,7 @@ async fn commands_query_returns_arguments_with_full_schema() {
         Box::pin(async {
             Ok(vec![rim_services::command::dto::CommandDefinitionDto {
                 id: "state.set".to_string(),
-                title: "Set State".to_string(),
+                title: "Set state".to_string(),
                 description: "desc".to_string(),
                 category: "State".to_string(),
                 source_kind: rim_services::command::dto::CommandSourceKindDto::BuiltIn,
@@ -192,7 +192,7 @@ async fn command_discover_query_returns_ai_callable_commands() {
                 Ok(vec![
                     rim_services::command::dto::CommandDefinitionDto {
                         id: "chat.list_channels".to_string(),
-                        title: "List Channels".to_string(),
+                        title: "List channels".to_string(),
                         description: "List all channels in the workspace".to_string(),
                         category: "Chat".to_string(),
                         source_kind: rim_services::command::dto::CommandSourceKindDto::BuiltIn,
@@ -218,7 +218,7 @@ async fn command_discover_query_returns_ai_callable_commands() {
                     },
                     rim_services::command::dto::CommandDefinitionDto {
                         id: "chat.post_message".to_string(),
-                        title: "Post Message".to_string(),
+                        title: "Post message".to_string(),
                         description: "Send a message to a channel".to_string(),
                         category: "Chat".to_string(),
                         source_kind: rim_services::command::dto::CommandSourceKindDto::BuiltIn,

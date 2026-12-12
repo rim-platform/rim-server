@@ -14,7 +14,7 @@ pub(super) fn commands() -> Vec<CommandDefinitionDto> {
         // is seeded in `builtin_capabilities()`.
         CommandDefinitionDto {
             id: "chat.list_channels".to_string(),
-            title: "List Channels".to_string(),
+            title: "List channels".to_string(),
             description: "List the channels you can see in the current workspace.".to_string(),
             category: category::CONVERSATIONS.to_string(),
             source_kind: CommandSourceKindDto::BuiltIn,
@@ -56,7 +56,7 @@ pub(super) fn commands() -> Vec<CommandDefinitionDto> {
         },
         CommandDefinitionDto {
             id: "chat.create_channel".to_string(),
-            title: "Create Channel".to_string(),
+            title: "Create channel".to_string(),
             description: "Create a new channel.".to_string(),
             category: category::CONVERSATIONS.to_string(),
             source_kind: CommandSourceKindDto::BuiltIn,
@@ -136,7 +136,7 @@ pub(super) fn commands() -> Vec<CommandDefinitionDto> {
         },
         CommandDefinitionDto {
             id: "chat.mark_as_read".to_string(),
-            title: "Mark as Read".to_string(),
+            title: "Mark as read".to_string(),
             description: "Mark the current conversation as read.".to_string(),
             category: category::CONVERSATIONS.to_string(),
             source_kind: CommandSourceKindDto::BuiltIn,
@@ -186,7 +186,7 @@ pub(super) fn commands() -> Vec<CommandDefinitionDto> {
         },
         CommandDefinitionDto {
             id: "chat.mark_as_unread".to_string(),
-            title: "Mark Unread From Here".to_string(),
+            title: "Mark unread from here".to_string(),
             description: "Mark the conversation unread from the selected message on.".to_string(),
             category: category::MESSAGES.to_string(),
             source_kind: CommandSourceKindDto::BuiltIn,
@@ -244,7 +244,7 @@ pub(super) fn commands() -> Vec<CommandDefinitionDto> {
         },
         CommandDefinitionDto {
             id: "chat.mark_all_as_read".to_string(),
-            title: "Mark All as Read".to_string(),
+            title: "Mark all as read".to_string(),
             description: "Mark all conversations as read.".to_string(),
             category: category::CONVERSATIONS.to_string(),
             source_kind: CommandSourceKindDto::BuiltIn,
@@ -274,7 +274,7 @@ pub(super) fn commands() -> Vec<CommandDefinitionDto> {
         },
         CommandDefinitionDto {
             id: "chat.search_messages".to_string(),
-            title: "Search Messages".to_string(),
+            title: "Search messages".to_string(),
             description: "Search workspace messages by text content.".to_string(),
             category: category::SEARCH.to_string(),
             source_kind: CommandSourceKindDto::BuiltIn,
@@ -343,7 +343,7 @@ pub(super) fn commands() -> Vec<CommandDefinitionDto> {
         },
         CommandDefinitionDto {
             id: "chat.get_recent_messages".to_string(),
-            title: "Get Recent Messages".to_string(),
+            title: "Get recent messages".to_string(),
             description: "Read the most recent messages in a channel.".to_string(),
             category: category::MESSAGES.to_string(),
             source_kind: CommandSourceKindDto::BuiltIn,

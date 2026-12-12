@@ -82,7 +82,7 @@ fn agent_callable(
 pub(super) fn commands() -> Vec<CommandDefinitionDto> {
     let mut commands = vec![CommandDefinitionDto {
         id: "chat.create_group".to_string(),
-        title: "Create Group".to_string(),
+        title: "Create group".to_string(),
         description: "Create a new group conversation.".to_string(),
         category: category::CONVERSATIONS.to_string(),
         source_kind: CommandSourceKindDto::BuiltIn,

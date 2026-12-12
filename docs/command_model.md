@@ -81,7 +81,7 @@ Namespacing rules:
 A built-in id never changes once it is released: keybinds, Home quick boxes, macros and
 pipelines store it. What a command means to a person comes from its title and its
 category, not from its id, so a released id whose namespace no longer fits stays as it is:
-`workspace.next_channel` moves through every conversation and is titled Next Conversation.
+`workspace.next_channel` moves through every conversation and is titled Next conversation.
 
 A new built-in, whether the server lists it or it is an app command (below), takes the
 namespace of its feature:
@@ -294,8 +294,8 @@ workspace.
 `workspace.navigate_to_dm` (`DesktopLocal`, not AI-callable) takes a required
 `conversation_id`, the direct message or group to open. The three navigation builtins that move
 through the sidebar move through every conversation, not only channels, and are titled Previous
-Conversation (`workspace.previous_channel`), Next Conversation (`workspace.next_channel`) and
-Next Unread Conversation (`workspace.next_unread_channel`).
+conversation (`workspace.previous_channel`), Next conversation (`workspace.next_channel`) and
+Next unread conversation (`workspace.next_unread_channel`).
 
 ### App Commands
 
@@ -322,57 +322,57 @@ there.
 
 | Id | Title | Category | Notes |
 |---|---|---|---|
-| `workspace.show_shortcuts` | Show Keyboard Shortcuts | View | |
-| `workspace.toggle_vim_mode` | Toggle Vim Mode | View | |
-| `workspace.previous_unread_channel` | Previous Unread Conversation | Navigation | |
-| `workspace.navigate_panel_left` | Focus the Pane to the Left | Navigation | |
-| `workspace.navigate_panel_right` | Focus the Pane to the Right | Navigation | |
-| `workspace.cycle_layout_preset` | Cycle Layout Preset | View | |
-| `workspace.toggle_zen_mode` | Toggle Zen Mode | View | |
-| `workspace.back_to_workspace` | Back to Workspace | Navigation | |
-| `workspace.cycle_display_density` | Cycle Display Density | View | |
-| `workspace.rename` | Rename Workspace… | Workspace | Opens the rename dialog |
-| `workspace.open_bots` | Open Bots | Bots & Webhooks | |
-| `workspace.leave` | Leave Workspace… | Workspace | Opens the confirmation dialog |
+| `workspace.show_shortcuts` | Show keyboard shortcuts | View | |
+| `workspace.toggle_vim_mode` | Toggle Vim mode | View | |
+| `workspace.previous_unread_channel` | Previous unread conversation | Navigation | |
+| `workspace.navigate_panel_left` | Focus the pane to the left | Navigation | |
+| `workspace.navigate_panel_right` | Focus the pane to the right | Navigation | |
+| `workspace.cycle_layout_preset` | Cycle layout preset | View | |
+| `workspace.toggle_zen_mode` | Toggle zen mode | View | |
+| `workspace.back_to_workspace` | Back to workspace | Navigation | |
+| `workspace.cycle_display_density` | Cycle display density | View | |
+| `workspace.rename` | Rename workspace… | Workspace | Opens the rename dialog |
+| `workspace.open_bots` | Open bots | Bots & Webhooks | |
+| `workspace.leave` | Leave workspace… | Workspace | Opens the confirmation dialog |
 | `workspace.open_agents` | Open Agents | Agents | Desktop only |
-| `workspace.open_agent_sessions` | Open Agent Sessions | Agents | Desktop only |
+| `workspace.open_agent_sessions` | Open agent sessions | Agents | Desktop only |
 | `workspace.open_projects` | Open Projects | Projects | Desktop only |
-| `workspace.new_project` | New Project… | Projects | Desktop only; opens the dialog |
-| `workspace.switch_project` | Switch Project… | Projects | Desktop only; opens the project menu |
+| `workspace.new_project` | New project… | Projects | Desktop only; opens the dialog |
+| `workspace.switch_project` | Switch project… | Projects | Desktop only; opens the project menu |
 | `workspace.open_unreads` | Open Unreads | Unreads | |
-| `workspace.unreads_next` | Unreads: Next Message | Unreads | |
-| `workspace.unreads_previous` | Unreads: Previous Message | Unreads | |
-| `workspace.unreads_mark_group` | Unreads: Mark Conversation as Read | Unreads | |
-| `workspace.unreads_open` | Unreads: Open Message | Unreads | |
+| `workspace.unreads_next` | Unreads: Next message | Unreads | |
+| `workspace.unreads_previous` | Unreads: Previous message | Unreads | |
+| `workspace.unreads_mark_group` | Unreads: Mark conversation as read | Unreads | |
+| `workspace.unreads_open` | Unreads: Open message | Unreads | |
 | `workspace.unreads_undo` | Unreads: Undo | Unreads | |
 | `workspace.open_home` | Open Home | Home | |
 | `workspace.edit_home` | Edit Home | Home | Not bindable: changing Home is the person's act from the palette or Home |
-| `workspace.open_audit_log` | Open Audit Log | Workspace | |
-| `workspace.open_message_requests` | Open Message Requests | People | |
-| `workspace.toggle_pinned_messages` | Toggle Pinned Messages | Conversations | |
-| `workspace.toggle_channel_bots` | Toggle Bots in This Channel | Bots & Webhooks | |
-| `workspace.toggle_notifications` | Toggle Notifications | Notifications | |
-| `workspace.toggle_conversation_members` | Toggle Conversation Members | Conversations | |
-| `workspace.toggle_member_directory` | Toggle Workspace Members | Workspace | |
-| `workspace.toggle_lens_picker` | Toggle Channel Lenses | Conversations | |
-| `workspace.go_back` | Go Back | Navigation | |
-| `workspace.go_forward` | Go Forward | Navigation | |
+| `workspace.open_audit_log` | Open Audit log | Workspace | |
+| `workspace.open_message_requests` | Open message requests | People | |
+| `workspace.toggle_pinned_messages` | Toggle pinned messages | Conversations | |
+| `workspace.toggle_channel_bots` | Toggle bots in this channel | Bots & Webhooks | |
+| `workspace.toggle_notifications` | Toggle notifications | Notifications | |
+| `workspace.toggle_conversation_members` | Toggle conversation members | Conversations | |
+| `workspace.toggle_member_directory` | Toggle workspace members | Workspace | |
+| `workspace.toggle_lens_picker` | Toggle channel lenses | Conversations | |
+| `workspace.go_back` | Go back | Navigation | |
+| `workspace.go_forward` | Go forward | Navigation | |
 | `app.quit` | Quit RIM | App | Desktop only; asks to confirm |
-| `plugins.open_settings` | Open Plugin Settings | Plugins | Settings, Plugins tab |
-| `workspace.open_direct_messages` | Open Direct Messages | Navigation | |
-| `workspace.add` | Add a Workspace… | Workspace | Opens the add dialog |
-| `workspace.open_workspace_settings` | Open Workspace Settings | Workspace | Owners and moderators |
-| `workspace.open_join_requests` | Open Join Requests | Workspace | Owners and moderators |
-| `people.set_status` | Set Status… | People | Opens the status picker |
-| `people.view_profile` | View Profile… | People | Opens a member picker |
-| `people.message` | Message Someone… | People | Opens a member picker |
-| `app.sign_out` | Sign Out… | App | Asks to confirm |
-| `app.check_for_updates` | Check for Updates | App | Desktop only |
-| `app.restart_to_update` | Restart to Update | App | Desktop only; offered while an update is ready |
-| `app.open_log_folder` | Open Log Folder | App | Desktop only |
-| `app.minimize_window` | Minimize Window | App | Desktop only |
-| `app.toggle_maximize_window` | Maximize or Restore Window | App | Desktop only |
-| `app.close_window` | Close Window | App | Desktop only; as the window's close button |
+| `plugins.open_settings` | Open plugin settings | Plugins | Settings, Plugins tab |
+| `workspace.open_direct_messages` | Open direct messages | Navigation | |
+| `workspace.add` | Add a workspace… | Workspace | Opens the add dialog |
+| `workspace.open_workspace_settings` | Open workspace settings | Workspace | Owners and moderators |
+| `workspace.open_join_requests` | Open join requests | Workspace | Owners and moderators |
+| `people.set_status` | Set status… | People | Opens the status picker |
+| `people.view_profile` | View profile… | People | Opens a member picker |
+| `people.message` | Message someone… | People | Opens a member picker |
+| `app.sign_out` | Sign out… | App | Asks to confirm |
+| `app.check_for_updates` | Check for updates | App | Desktop only |
+| `app.restart_to_update` | Restart to update | App | Desktop only; offered while an update is ready |
+| `app.open_log_folder` | Open log folder | App | Desktop only |
+| `app.minimize_window` | Minimize window | App | Desktop only |
+| `app.toggle_maximize_window` | Maximize or restore window | App | Desktop only |
+| `app.close_window` | Close window | App | Desktop only; as the window's close button |
 | `settings.open.profile` | Settings: Profile | App | |
 | `settings.open.account` | Settings: Account | App | |
 | `settings.open.security` | Settings: Security | App | |
@@ -388,7 +388,7 @@ there.
 | `settings.open.macros` | Settings: Macros | App | |
 | `settings.open.pipelines` | Settings: Pipelines | App | Not in the direct space |
 | `settings.open.plugins` | Settings: Plugins | App | |
-| `settings.open.plugin_ai` | Settings: Assistant's Plugin Commands | App | Desktop only |
+| `settings.open.plugin_ai` | Settings: Assistant's plugin commands | App | Desktop only |
 | `settings.open.state` | Settings: State | App | Not in the direct space |
 | `settings.open.emoji` | Settings: Emoji | App | Where the server has custom emoji; not in the direct space |
 | `settings.open.agents` | Settings: Agents | App | Desktop only |
@@ -398,78 +398,78 @@ there.
 | `settings.open.bots` | Settings: Bots & webhooks | Workspace | Those who manage the workspace's bots; not in the direct space |
 | `settings.open.moderation` | Settings: Instance moderation | App | Instance operators |
 | `settings.open.about` | Settings: About | App | |
-| `settings.assign_keybind` | Assign Keybind… | App | Opens the keybind assigner for the focused conversation, else the open workspace |
-| `settings.back_up_history` | Back Up History Now | App | Desktop only |
-| `app.run_macro` | Run Macro… | App | Opens a macro picker |
-| `app.toggle_pipeline` | Turn Pipeline On or Off… | App | Opens a pipeline picker |
+| `settings.assign_keybind` | Assign keybind… | App | Opens the keybind assigner for the focused conversation, else the open workspace |
+| `settings.back_up_history` | Back up history now | App | Desktop only |
+| `app.run_macro` | Run macro… | App | Opens a macro picker |
+| `app.toggle_pipeline` | Turn pipeline on or off… | App | Opens a pipeline picker |
 | `chat.start_reply` | Reply | Messages | The selected message |
-| `chat.start_edit` | Edit Message | Messages | Your own selected message |
-| `chat.forward_message` | Forward Message… | Messages | Opens the forward dialog |
-| `chat.delete_attachment` | Delete Attachment… | Messages | Asks to confirm |
-| `chat.attach_file` | Attach File… | Messages | Opens the file picker |
-| `chat.insert_emoji` | Insert Emoji… | Messages | Opens the emoji picker |
-| `chat.select_next_message` | Select Next Message | Messages | |
-| `chat.select_previous_message` | Select Previous Message | Messages | |
-| `chat.select_first_message` | Select First Message | Messages | |
-| `chat.select_last_message` | Select Last Message | Messages | |
-| `chat.toggle_fold` | Fold or Unfold Message | Messages | |
-| `chat.open_invite` | Invite People… | Conversations | Opens the invite dialog |
-| `chat.browse_channels` | Browse Channels… | Conversations | Opens the browse dialog |
-| `chat.accept_invitation` | Accept Invitation | Conversations | |
-| `chat.decline_invitation` | Decline Invitation | Conversations | |
-| `chat.mark_conversation_unread` | Mark Conversation Unread | Conversations | |
-| `chat.apply_lens` | Apply Lens… | Conversations | Channels; opens the lens picker |
-| `chat.clear_lens` | Clear Lens | Conversations | |
-| `notifications.mark_read` | Mark Notification Read | Notifications | The inbox's selected notification |
-| `unreads.mark_all_shown` | Unreads: Mark All Shown as Read | Unreads | Can be undone |
-| `unreads.toggle_muted` | Unreads: Show or Hide Muted | Unreads | |
-| `agents.allow_in_encrypted_conversation` | Let the Assistant Read This Conversation… | Agents | Desktop only; always shows the warning and asks to confirm |
-| `moderation.open_reports` | Open Reports | Moderation | Owners and moderators |
-| `moderation.resolve_report` | Resolve Report… | Moderation | Owners and moderators; opens a report picker |
-| `moderation.dismiss_report` | Dismiss Report… | Moderation | Owners and moderators; opens a report picker |
-| `moderation.clear_flag` | Clear Flag | Moderation | Owners and moderators; the selected flagged message |
-| `moderation.block_principal` | Block Account… | Moderation | Instance operators; asks to confirm |
-| `moderation.unblock_principal` | Unblock Account… | Moderation | Instance operators; opens a picker |
-| `moderation.unblock_ip` | Unblock Address… | Moderation | Instance operators; opens a picker |
-| `moderation.clear_profile` | Clear Profile… | Moderation | Instance operators; asks to confirm |
-| `workspace.revoke_invite` | Revoke Invite… | Workspace | Opens an invite picker; asks to confirm |
-| `workspace.accept_join_request` | Accept Join Request… | Workspace | Owners and moderators; opens a request picker |
-| `workspace.decline_join_request` | Decline Join Request… | Workspace | Owners and moderators; opens a request picker |
-| `bots.new` | New Bot… | Bots & Webhooks | Opens the form |
-| `bots.edit` | Edit Bot… | Bots & Webhooks | Opens a bot picker |
-| `bots.deactivate` | Deactivate Bot… | Bots & Webhooks | Opens a bot picker; asks to confirm |
-| `bots.new_webhook` | New Webhook… | Bots & Webhooks | The focused channel; opens the dialog |
-| `bots.revoke_webhook` | Revoke Webhook… | Bots & Webhooks | Opens a webhook picker; asks to confirm |
-| `plugins.install` | Install Plugin… | Plugins | Asks for consent as installing does |
-| `plugins.toggle` | Turn Plugin On or Off… | Plugins | Opens a plugin picker |
-| `plugins.update` | Update Plugin… | Plugins | Opens a picker of plugins with an update |
-| `plugins.uninstall` | Uninstall Plugin… | Plugins | Opens a plugin picker; asks to confirm |
-| `plugins.revoke_ai_access` | Revoke a Plugin's AI Access… | Plugins | Desktop only; opens a plugin picker |
-| `people.add_contact` | Add to Contacts | People | The person in context, else a picker |
-| `people.remove_contact` | Remove from Contacts | People | The person in context, else a picker |
+| `chat.start_edit` | Edit message | Messages | Your own selected message |
+| `chat.forward_message` | Forward message… | Messages | Opens the forward dialog |
+| `chat.delete_attachment` | Delete attachment… | Messages | Asks to confirm |
+| `chat.attach_file` | Attach file… | Messages | Opens the file picker |
+| `chat.insert_emoji` | Insert emoji… | Messages | Opens the emoji picker |
+| `chat.select_next_message` | Select next message | Messages | |
+| `chat.select_previous_message` | Select previous message | Messages | |
+| `chat.select_first_message` | Select first message | Messages | |
+| `chat.select_last_message` | Select last message | Messages | |
+| `chat.toggle_fold` | Fold or unfold message | Messages | |
+| `chat.open_invite` | Invite people… | Conversations | Opens the invite dialog |
+| `chat.browse_channels` | Browse channels… | Conversations | Opens the browse dialog |
+| `chat.accept_invitation` | Accept invitation | Conversations | |
+| `chat.decline_invitation` | Decline invitation | Conversations | |
+| `chat.mark_conversation_unread` | Mark conversation unread | Conversations | |
+| `chat.apply_lens` | Apply lens… | Conversations | Channels; opens the lens picker |
+| `chat.clear_lens` | Clear lens | Conversations | |
+| `notifications.mark_read` | Mark notification read | Notifications | The inbox's selected notification |
+| `unreads.mark_all_shown` | Unreads: Mark all shown as read | Unreads | Can be undone |
+| `unreads.toggle_muted` | Unreads: Show or hide muted | Unreads | |
+| `agents.allow_in_encrypted_conversation` | Let the Assistant read this conversation… | Agents | Desktop only; always shows the warning and asks to confirm |
+| `moderation.open_reports` | Open reports | Moderation | Owners and moderators |
+| `moderation.resolve_report` | Resolve report… | Moderation | Owners and moderators; opens a report picker |
+| `moderation.dismiss_report` | Dismiss report… | Moderation | Owners and moderators; opens a report picker |
+| `moderation.clear_flag` | Clear flag | Moderation | Owners and moderators; the selected flagged message |
+| `moderation.block_principal` | Block account… | Moderation | Instance operators; asks to confirm |
+| `moderation.unblock_principal` | Unblock account… | Moderation | Instance operators; opens a picker |
+| `moderation.unblock_ip` | Unblock address… | Moderation | Instance operators; opens a picker |
+| `moderation.clear_profile` | Clear profile… | Moderation | Instance operators; asks to confirm |
+| `workspace.revoke_invite` | Revoke invite… | Workspace | Opens an invite picker; asks to confirm |
+| `workspace.accept_join_request` | Accept join request… | Workspace | Owners and moderators; opens a request picker |
+| `workspace.decline_join_request` | Decline join request… | Workspace | Owners and moderators; opens a request picker |
+| `bots.new` | New bot… | Bots & Webhooks | Opens the form |
+| `bots.edit` | Edit bot… | Bots & Webhooks | Opens a bot picker |
+| `bots.deactivate` | Deactivate bot… | Bots & Webhooks | Opens a bot picker; asks to confirm |
+| `bots.new_webhook` | New webhook… | Bots & Webhooks | The focused channel; opens the dialog |
+| `bots.revoke_webhook` | Revoke webhook… | Bots & Webhooks | Opens a webhook picker; asks to confirm |
+| `plugins.install` | Install plugin… | Plugins | Asks for consent as installing does |
+| `plugins.toggle` | Turn plugin on or off… | Plugins | Opens a plugin picker |
+| `plugins.update` | Update plugin… | Plugins | Opens a picker of plugins with an update |
+| `plugins.uninstall` | Uninstall plugin… | Plugins | Opens a plugin picker; asks to confirm |
+| `plugins.revoke_ai_access` | Revoke a plugin's AI access… | Plugins | Desktop only; opens a plugin picker |
+| `people.add_contact` | Add to contacts | People | The person in context, else a picker |
+| `people.remove_contact` | Remove from contacts | People | The person in context, else a picker |
 | `people.block` | Block… | People | Opens the block dialog |
 | `people.unblock` | Unblock… | People | Opens a picker of blocked people |
-| `people.accept_request` | Accept Message Request | People | The open request |
-| `people.ignore_request` | Ignore Message Request | People | The open request |
-| `people.report_request` | Report Message Request… | People | The open request; opens the report dialog |
-| `people.read_request_first` | Read Message Request First | People | The open request |
-| `agents.approve_request` | Approve the Agent's Request… | Agents | Desktop only; always shows a loud warning and asks to confirm |
-| `agents.refuse_request` | Refuse the Agent's Request | Agents | Desktop only; runs at once |
-| `agents.approve_pairing` | Connect the Waiting Agent… | Agents | Desktop only; always shows a loud warning and asks to confirm |
-| `agents.refuse_pairing` | Don't Connect the Waiting Agent | Agents | Desktop only; runs at once |
-| `agents.disconnect` | Disconnect Agent… | Agents | Desktop only |
-| `agents.choose_reads` | Choose What an Agent Can Read… | Agents | Desktop only |
-| `agents.choose_plugin_commands` | Choose an Agent's Commands… | Agents | Desktop only |
-| `agents.open_runs` | Open Agent Runs | Agents | Desktop only |
-| `agents.connect_agent` | Connect an Agent… | Agents | Desktop only; shows a credential once |
-| `agents.start_session` | Start Agent Session… | Agents | Desktop only |
-| `agents.stop_session` | Stop Agent Session | Agents | Desktop only |
-| `agents.ask_about_message` | Ask Agent About Message… | Agents | Desktop only |
-| `agents.ask_about_conversation` | Ask Agent About Conversation… | Agents | Desktop only |
-| `agents.open_record` | What Agents Were Given | Agents | Desktop only |
-| `agents.clear_record` | Clear the Agents Record… | Agents | Desktop only |
-| `agents.brief_project` | Brief Me on This Project… | Agents | Desktop only; fills the prompt in and does not send it |
-| `agents.wrap_up_project` | Wrap Up This Session… | Agents | Desktop only; fills the request in and does not send it |
+| `people.accept_request` | Accept message request | People | The open request |
+| `people.ignore_request` | Ignore message request | People | The open request |
+| `people.report_request` | Report message request… | People | The open request; opens the report dialog |
+| `people.read_request_first` | Read message request first | People | The open request |
+| `agents.approve_request` | Approve the agent's request… | Agents | Desktop only; always shows a loud warning and asks to confirm |
+| `agents.refuse_request` | Refuse the agent's request | Agents | Desktop only; runs at once |
+| `agents.approve_pairing` | Connect the waiting agent… | Agents | Desktop only; always shows a loud warning and asks to confirm |
+| `agents.refuse_pairing` | Don't connect the waiting agent | Agents | Desktop only; runs at once |
+| `agents.disconnect` | Disconnect agent… | Agents | Desktop only |
+| `agents.choose_reads` | Choose what an agent can read… | Agents | Desktop only |
+| `agents.choose_plugin_commands` | Choose an agent's commands… | Agents | Desktop only |
+| `agents.open_runs` | Open agent runs | Agents | Desktop only |
+| `agents.connect_agent` | Connect an agent… | Agents | Desktop only; shows a credential once |
+| `agents.start_session` | Start agent session… | Agents | Desktop only |
+| `agents.stop_session` | Stop agent session | Agents | Desktop only |
+| `agents.ask_about_message` | Ask agent about message… | Agents | Desktop only |
+| `agents.ask_about_conversation` | Ask agent about conversation… | Agents | Desktop only |
+| `agents.open_record` | What agents were given | Agents | Desktop only |
+| `agents.clear_record` | Clear the agents record… | Agents | Desktop only |
+| `agents.brief_project` | Brief me on this project… | Agents | Desktop only; fills the prompt in and does not send it |
+| `agents.wrap_up_project` | Wrap up this session… | Agents | Desktop only; fills the request in and does not send it |
 
 The `settings.open.*` commands open one settings tab each. The id is `settings.open.` and the
 tab's key with every run of characters other than `a`-`z` and `0`-`9` turned into `_`, and the
