@@ -168,7 +168,7 @@ pub(super) fn commands() -> Vec<CommandDefinitionDto> {
             // back to selected_message context otherwise.
             arguments: vec![CommandArgumentDto {
                 name: "root_message_id".to_string(),
-                title: "Root Message".to_string(),
+                title: "Root message".to_string(),
                 description: "Message that anchors the thread to open.".to_string(),
                 argument_type: CommandArgumentTypeDto::MessageId,
                 required: true,

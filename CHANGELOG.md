@@ -40,6 +40,15 @@ tag `v<version>`, the version every crate in the workspace carries.
   `projects`. A new hourly job removes old deletions and counts them in
   `rim_deleted_projects_purged_total`.
 
+### Changed
+
+- All built-in command titles are in sentence case.
+
+### Fixed
+
+- The settings tabs added in the client, cloud agent commands, Discover plugins and Rename agent
+  session can be bound to keys and used in macros.
+
 ### Security
 
 - `lettre` 0.11.26 fixes RUSTSEC-2026-0665 to RUSTSEC-2026-0669 in outgoing email. Earlier

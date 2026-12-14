@@ -208,7 +208,26 @@ pub(crate) const APP_COMMANDS: &[AppCommand] = &[
     ),
     app("app.close_window", "Close window", category::APP),
     app("settings.open.profile", "Settings: Profile", category::APP),
-    app("settings.open.account", "Settings: Account", category::APP),
+    app(
+        "settings.open.account",
+        "Settings: Account & devices",
+        category::APP,
+    ),
+    app(
+        "settings.open.language",
+        "Settings: Language & time",
+        category::APP,
+    ),
+    app(
+        "settings.open.plugin_dev",
+        "Settings: Plugin development",
+        category::APP,
+    ),
+    app(
+        "settings.open.relay_identity",
+        "Settings: Relay & identity",
+        category::APP,
+    ),
     app(
         "settings.open.security",
         "Settings: Security",
@@ -243,7 +262,7 @@ pub(crate) const APP_COMMANDS: &[AppCommand] = &[
     ),
     app(
         "settings.open.keyboard",
-        "Settings: Keyboard",
+        "Settings: Keyboard & shortcuts",
         category::APP,
     ),
     app(
@@ -572,6 +591,27 @@ pub(crate) const APP_COMMANDS: &[AppCommand] = &[
         "Wrap up this session…",
         category::AGENTS,
     ),
+    app(
+        "agents.new_cloud_task",
+        "New cloud agent task…",
+        category::AGENTS,
+    ),
+    app(
+        "agents.send_conversation_to_cloud",
+        "Send channel to a cloud agent…",
+        category::AGENTS,
+    ),
+    app(
+        "agents.send_message_to_cloud",
+        "Send message to a cloud agent…",
+        category::AGENTS,
+    ),
+    app(
+        "agents.rename_session",
+        "Rename agent session…",
+        category::AGENTS,
+    ),
+    app("plugins.discover", "Discover plugins", category::PLUGINS),
 ];
 
 impl AppCommand {
@@ -702,7 +742,7 @@ mod tests {
             .iter()
             .filter(|command| command.id.starts_with("settings.open."))
             .collect();
-        assert_eq!(tabs.len(), 25);
+        assert_eq!(tabs.len(), 28);
         for command in tabs {
             let key = &command.id["settings.open.".len()..];
             assert!(
@@ -760,5 +800,22 @@ mod tests {
             );
             assert_eq!(definition.category, category::AGENTS, "{id}");
         }
+    }
+
+    /// The checked-in list of app command ids names exactly the ids of [`APP_COMMANDS`], sorted.
+    #[test]
+    fn app_command_ids_match_the_checked_in_list() {
+        let listed: Vec<&str> = include_str!("../../../../docs/app-command-ids.txt")
+            .lines()
+            .collect();
+        let mut sorted = listed.clone();
+        sorted.sort_unstable();
+        assert_eq!(listed, sorted, "docs/app-command-ids.txt is not sorted");
+        let mut ids: Vec<&str> = APP_COMMANDS.iter().map(|command| command.id).collect();
+        ids.sort_unstable();
+        assert_eq!(
+            ids, listed,
+            "docs/app-command-ids.txt differs from APP_COMMANDS"
+        );
     }
 }

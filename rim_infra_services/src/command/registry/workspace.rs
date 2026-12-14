@@ -55,7 +55,7 @@ pub(super) fn commands() -> Vec<CommandDefinitionDto> {
         },
         CommandDefinitionDto {
             id: "workspace.open_settings".to_string(),
-            title: "Open Settings".to_string(),
+            title: "Open settings".to_string(),
             description: "Open the settings panel.".to_string(),
             category: category::APP.to_string(),
             source_kind: CommandSourceKindDto::BuiltIn,
@@ -167,7 +167,7 @@ pub(super) fn commands() -> Vec<CommandDefinitionDto> {
         },
         CommandDefinitionDto {
             id: "workspace.open_agent".to_string(),
-            title: "Open Assistant".to_string(),
+            title: "Open assistant".to_string(),
             description: "Open the assistant panel.".to_string(),
             category: category::AGENTS.to_string(),
             source_kind: CommandSourceKindDto::BuiltIn,

@@ -167,7 +167,7 @@ exactly what the mutation allows.
 | Id | Args | AI-callable | Category | Notes |
 |---|---|---|---|---|
 | `chat.unpin_message` | `server_id`, `conversation_id`, `message_id` | yes | Messages | Mirrors `unpinMessage` (`PinService`). Anyone who may write unpins what they pinned; a message someone else pinned in a channel is unpinned by an Owner, a Moderator or a private channel's creator (`FORBIDDEN` otherwise). `message_id` falls back to the selected message. Palette, not keybind, like `chat.pin_message`. Payload `{success, unpinned}` |
-| `chat.set_topic` | `server_id`, `conversation_id`, `topic` | yes | Conversations | Title Edit Topic…. Mirrors `updateConversationTopic` (`ConversationService`): a channel's topic is changed by an Owner, a Moderator or a private channel's creator, a DM's or group's by any member (`FORBIDDEN` otherwise); archived conversations refuse it. `topic` is trimmed, control characters other than newlines are dropped, and an empty `topic` clears it; more than 512 characters is `VALIDATION`. Palette and keybind. Payload `{conversation_id, topic}` (`topic` null when cleared) |
+| `chat.set_topic` | `server_id`, `conversation_id`, `topic` | yes | Conversations | Title Edit topic…. Mirrors `updateConversationTopic` (`ConversationService`): a channel's topic is changed by an Owner, a Moderator or a private channel's creator, a DM's or group's by any member (`FORBIDDEN` otherwise); archived conversations refuse it. `topic` is trimmed, control characters other than newlines are dropped, and an empty `topic` clears it; more than 512 characters is `VALIDATION`. Palette and keybind. Payload `{conversation_id, topic}` (`topic` null when cleared) |
 
 Moderation builtins. All are
 `Backend` and `Mutating`; the `admin.*` ones require `admin.manage_members`, the `chat.*` ones
@@ -202,9 +202,9 @@ the GraphQL mutations allow (Timeout gate), and they write no command audit row 
 | Id | Args | AI-callable | Dangerous | Notes |
 |---|---|---|---|---|
 | `notifications.set_level` | `server_id`, `conversation_id`, `level` (`all`/`mentions`/`none`/`default`) | yes | no | `default` clears the override; `conversation_id` falls back to the focused conversation. Payload `{conversation_id, level, effective_level}` |
-| `notifications.dnd` | `server_id`, `mode` (`on`/`off`/`until`), `until?` (RFC 3339), `minutes?` (1..=10080) | yes | no | Title Pause Notifications. The manual do-not-disturb pause (separate from the daily window); `until` mode needs `until` or `minutes`. Payload `{paused, until}` |
+| `notifications.dnd` | `server_id`, `mode` (`on`/`off`/`until`), `until?` (RFC 3339), `minutes?` (1..=10080) | yes | no | Title Pause notifications. The manual do-not-disturb pause (separate from the daily window); `until` mode needs `until` or `minutes`. Payload `{paused, until}` |
 | `notifications.mark_all_read` | `server_id` | yes | no | Marks every notification of the workspace read (not the conversations' unread counts). Payload `{marked}` |
-| `notifications.mute_conversation` | `server_id`, `conversation_id`, `duration` (`1h`/`8h`/`until_tomorrow`/`forever`/`until`/`minutes`), `until?` (RFC 3339), `minutes?` (integer, 1 to 525600) | yes | no | Title Mute Conversation…. Mirrors `muteConversation`; `conversation_id` falls back to the focused conversation. `minutes` ends the mute that many minutes from now and needs `minutes`; a count outside 1 to 525600, or `minutes` with another duration, is `VALIDATION`. `1h` and `8h` count from now. `until_tomorrow` ends at 09:00 tomorrow in the timezone of the caller's daily do-not-disturb window in this workspace, or in UTC when they have none: the server knows no other timezone of theirs. `until` ends at the `until` time, which must be in the future, and `until` with another duration is `VALIDATION`; a client that knows the person's timezone sends it to end the mute at 09:00 their time. `forever` is `muteConversation` without `mutedUntil`: level `none` with no end. Payload `{conversation_id, muted_until}` (`muted_until` null for `forever`) |
+| `notifications.mute_conversation` | `server_id`, `conversation_id`, `duration` (`1h`/`8h`/`until_tomorrow`/`forever`/`until`/`minutes`), `until?` (RFC 3339), `minutes?` (integer, 1 to 525600) | yes | no | Title Mute conversation…. Mirrors `muteConversation`; `conversation_id` falls back to the focused conversation. `minutes` ends the mute that many minutes from now and needs `minutes`; a count outside 1 to 525600, or `minutes` with another duration, is `VALIDATION`. `1h` and `8h` count from now. `until_tomorrow` ends at 09:00 tomorrow in the timezone of the caller's daily do-not-disturb window in this workspace, or in UTC when they have none: the server knows no other timezone of theirs. `until` ends at the `until` time, which must be in the future, and `until` with another duration is `VALIDATION`; a client that knows the person's timezone sends it to end the mute at 09:00 their time. `forever` is `muteConversation` without `mutedUntil`: level `none` with no end. Payload `{conversation_id, muted_until}` (`muted_until` null for `forever`) |
 | `notifications.unmute_conversation` | `server_id`, `conversation_id` | yes | no | Mirrors `unmuteConversation`: ends a timed mute and clears a `none` level; `conversation_id` falls back to the focused conversation. Unmuting a conversation that is not muted succeeds. Payload `{conversation_id}` |
 
 General builtins the agent may call. None declares a new capability. The navigation
@@ -374,7 +374,10 @@ there.
 | `app.toggle_maximize_window` | Maximize or restore window | App | Desktop only |
 | `app.close_window` | Close window | App | Desktop only; as the window's close button |
 | `settings.open.profile` | Settings: Profile | App | |
-| `settings.open.account` | Settings: Account | App | |
+| `settings.open.account` | Settings: Account & devices | App | |
+| `settings.open.language` | Settings: Language & time | App | |
+| `settings.open.plugin_dev` | Settings: Plugin development | App | |
+| `settings.open.relay_identity` | Settings: Relay & identity | App | |
 | `settings.open.security` | Settings: Security | App | |
 | `settings.open.desktop` | Settings: Desktop | App | Desktop only |
 | `settings.open.contacts` | Settings: Contacts | App | |
@@ -383,7 +386,7 @@ there.
 | `settings.open.notifications` | Settings: Notifications | App | |
 | `settings.open.history` | Settings: History | App | |
 | `settings.open.keybinds` | Settings: Keybinds | App | |
-| `settings.open.keyboard` | Settings: Keyboard | App | |
+| `settings.open.keyboard` | Settings: Keyboard & shortcuts | App | |
 | `settings.open.commands` | Settings: Commands | App | |
 | `settings.open.macros` | Settings: Macros | App | |
 | `settings.open.pipelines` | Settings: Pipelines | App | Not in the direct space |
@@ -470,13 +473,18 @@ there.
 | `agents.clear_record` | Clear the agents record… | Agents | Desktop only |
 | `agents.brief_project` | Brief me on this project… | Agents | Desktop only; fills the prompt in and does not send it |
 | `agents.wrap_up_project` | Wrap up this session… | Agents | Desktop only; fills the request in and does not send it |
+| `agents.new_cloud_task` | New cloud agent task… | Agents | Desktop only |
+| `agents.send_conversation_to_cloud` | Send channel to a cloud agent… | Agents | Desktop only |
+| `agents.send_message_to_cloud` | Send message to a cloud agent… | Agents | Desktop only |
+| `agents.rename_session` | Rename agent session… | Agents | Desktop only |
+| `plugins.discover` | Discover plugins | Plugins | |
 
 The `settings.open.*` commands open one settings tab each. The id is `settings.open.` and the
 tab's key with every run of characters other than `a`-`z` and `0`-`9` turned into `_`, and the
 title is `Settings: ` and the tab's label. They are offered where the tab is shown. The tabs of
 the Workspace section are in category Workspace, the others in App.
 
-A new app command is added to this table, and to the server's list of app command ids, in the
+A new app command is added to this table, to the server's list of app command ids and to `docs/app-command-ids.txt`, in the
 same release that ships it in the client. Until a server knows an id it refuses keybinds to it,
 and the client keeps them on the device.
 

@@ -87,7 +87,7 @@ pub(super) fn commands() -> Vec<CommandDefinitionDto> {
     vec![
         notification_command(
             "notifications.set_level",
-            "Set Notification Level",
+            "Set notification level",
             "Choose which messages in a conversation notify you: all, mentions, none, or the \
              workspace default.",
             vec![
@@ -123,7 +123,7 @@ pub(super) fn commands() -> Vec<CommandDefinitionDto> {
         ),
         notification_command(
             "notifications.dnd",
-            "Pause Notifications",
+            "Pause notifications",
             "Pause notification toasts and sounds (on, off, or until a time). Notifications are \
              still recorded in your inbox.",
             vec![
@@ -165,7 +165,7 @@ pub(super) fn commands() -> Vec<CommandDefinitionDto> {
         ),
         notification_command(
             "notifications.mute_conversation",
-            "Mute Conversation…",
+            "Mute conversation…",
             "Mute a conversation for 1 hour, 8 hours, until tomorrow morning, until a time, or \
              until you unmute it.",
             vec![
@@ -213,7 +213,7 @@ pub(super) fn commands() -> Vec<CommandDefinitionDto> {
         ),
         notification_command(
             "notifications.unmute_conversation",
-            "Unmute Conversation",
+            "Unmute conversation",
             "End a conversation's mute.",
             vec![
                 workspace_arg(),
@@ -236,7 +236,7 @@ pub(super) fn commands() -> Vec<CommandDefinitionDto> {
         ),
         notification_command(
             "notifications.mark_all_read",
-            "Mark All Notifications Read",
+            "Mark all notifications read",
             "Mark every notification in this workspace as read.",
             vec![workspace_arg()],
             TypedVerb::Write,
