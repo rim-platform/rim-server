@@ -146,7 +146,7 @@ fn membership_commands() -> Vec<CommandDefinitionDto> {
         agent_callable(
             membership_command(
                 "chat.join_channel",
-                "Join Channel",
+                "Join channel",
                 "Join a public channel.",
                 vec![workspace_arg(), conversation_arg("Public channel to join.")],
             ),
@@ -162,7 +162,7 @@ fn membership_commands() -> Vec<CommandDefinitionDto> {
         agent_callable(
             membership_command(
                 "chat.leave_conversation",
-                "Leave Conversation",
+                "Leave conversation",
                 "Leave a channel or group.",
                 vec![
                     workspace_arg(),
@@ -181,7 +181,7 @@ fn membership_commands() -> Vec<CommandDefinitionDto> {
         agent_callable(
             membership_command(
                 "chat.invite_to_conversation",
-                "Invite to Conversation",
+                "Invite to conversation",
                 "Add workspace members to a channel or group.",
                 vec![
                     workspace_arg(),
@@ -211,7 +211,7 @@ fn membership_commands() -> Vec<CommandDefinitionDto> {
                 category: category::MODERATION.to_string(),
                 ..membership_command(
                     "chat.archive_channel",
-                    "Archive Channel",
+                    "Archive channel",
                     "Archive a channel (Owner/Moderator). Archived channels are read-only.",
                     vec![workspace_arg(), conversation_arg("Channel to archive.")],
                 )
@@ -230,7 +230,7 @@ fn membership_commands() -> Vec<CommandDefinitionDto> {
                 category: category::MODERATION.to_string(),
                 ..membership_command(
                     "chat.unarchive_channel",
-                    "Unarchive Channel",
+                    "Unarchive channel",
                     "Unarchive a channel (Owner/Moderator).",
                     vec![workspace_arg(), conversation_arg("Channel to unarchive.")],
                 )
@@ -247,7 +247,7 @@ fn membership_commands() -> Vec<CommandDefinitionDto> {
         agent_callable(
             membership_command(
                 "chat.set_topic",
-                "Edit Topic…",
+                "Edit topic…",
                 "Set or clear a conversation's topic. A channel's topic is changed by an owner, a \
                  moderator or the private channel's creator.",
                 vec![
@@ -282,7 +282,7 @@ fn membership_commands() -> Vec<CommandDefinitionDto> {
             dangerous: true,
             ..membership_command(
                 "chat.remove_conversation_member",
-                "Remove Member from Conversation",
+                "Remove member from conversation",
                 "Remove a member from a channel or group (Owner/Moderator, or yourself).",
                 vec![
                     workspace_arg(),

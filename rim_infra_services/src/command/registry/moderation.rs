@@ -129,7 +129,7 @@ pub(super) fn commands() -> Vec<CommandDefinitionDto> {
             dangerous: true,
             ..admin_command(
                 "admin.kick",
-                "Kick Member",
+                "Kick member",
                 "Remove a member from the workspace (Owner/Moderator). They can re-join with a \
                  new invite.",
                 vec![workspace_arg(), member_arg("Member to kick."), reason_arg()],
@@ -140,7 +140,7 @@ pub(super) fn commands() -> Vec<CommandDefinitionDto> {
             dangerous: true,
             ..admin_command(
                 "admin.ban",
-                "Ban Member",
+                "Ban member",
                 "Remove a member and block them from re-joining (Owner/Moderator).",
                 vec![
                     workspace_arg(),
@@ -168,7 +168,7 @@ pub(super) fn commands() -> Vec<CommandDefinitionDto> {
         },
         admin_command(
             "admin.unban",
-            "Unban User",
+            "Unban user",
             "Lift a workspace ban (Owner/Moderator).",
             vec![workspace_arg(), member_arg("Banned member to unban.")],
             TypedVerb::Write,
@@ -176,7 +176,7 @@ pub(super) fn commands() -> Vec<CommandDefinitionDto> {
         agent_callable(
             admin_command(
                 "admin.timeout",
-                "Timeout Member",
+                "Timeout member",
                 "Mute a member for a number of minutes (Owner/Moderator, at most 30 days).",
                 vec![
                     workspace_arg(),
@@ -205,7 +205,7 @@ pub(super) fn commands() -> Vec<CommandDefinitionDto> {
         agent_callable(
             admin_command(
                 "admin.clear_timeout",
-                "Clear Timeout",
+                "Clear timeout",
                 "End a member's timeout early (Owner/Moderator).",
                 vec![workspace_arg(), member_arg("Timed-out member.")],
                 TypedVerb::Write,
@@ -223,7 +223,7 @@ pub(super) fn commands() -> Vec<CommandDefinitionDto> {
             dangerous: true,
             ..admin_command(
                 "admin.set_role",
-                "Set Member Role",
+                "Set member role",
                 "Change a member's role (Owner: any role but owner; Moderator: member or guest).",
                 vec![
                     workspace_arg(),
@@ -250,7 +250,7 @@ pub(super) fn commands() -> Vec<CommandDefinitionDto> {
             dangerous: true,
             ..admin_command(
                 "admin.delete_member_messages",
-                "Delete Member's Messages",
+                "Delete member's messages",
                 "Delete a person's messages in the workspace's channels from the last hour, day \
                  or week, or all of them (Owner/Moderator); at most 1000 per run.",
                 vec![
@@ -289,7 +289,7 @@ pub(super) fn commands() -> Vec<CommandDefinitionDto> {
         agent_callable(
             moderation_command(
                 "chat.set_slow_mode",
-                "Set Slow Mode",
+                "Set slow mode",
                 "Limit how often members may post in a channel (Owner/Moderator; 0 turns it \
                  off).",
                 "chat.write",
@@ -325,7 +325,7 @@ pub(super) fn commands() -> Vec<CommandDefinitionDto> {
         agent_callable(
             moderation_command(
                 "chat.set_channel_posting",
-                "Set Who Can Post",
+                "Set who can post",
                 "Let everyone or only the owner and moderators post in a channel \
                  (Owner/Moderator).",
                 "chat.write",
@@ -387,7 +387,7 @@ pub(super) fn commands() -> Vec<CommandDefinitionDto> {
                 visible_in_context_menus: true,
                 ..moderation_command(
                     "chat.report_message",
-                    "Report Message",
+                    "Report message",
                     "Report a message to the workspace moderators.",
                     "chat.write",
                     vec![
