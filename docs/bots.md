@@ -469,7 +469,7 @@ channel. A session lives on the server hosting the workspace, in its memory.
 
 ## Welcoming people from a pipeline
 
-A pipeline on the Member Joined trigger can post as a bot with no program behind it. An Owner or Moderator
+A pipeline on the Member joined trigger can post as a bot with no program behind it. An Owner or Moderator
 adds a Post as bot action to `createPipeline` or `updatePipeline`, in `PipelineActionInput`:
 
 ```json
