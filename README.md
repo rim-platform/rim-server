@@ -5,7 +5,9 @@ In RIM Desktop, you can hand a channel to your coding agent, such as Claude Code
 
 [Watch Codex fix a checkout bug in RIM Desktop · 37 seconds](https://rim-platform.org/#agent-demo)
 
-![RIM's Home in the web client: mentions, a channel with GitHub and Grafana bot posts, direct messages, unread conversations and quick actions on one page](https://rim-platform.org/assets/screenshots/home.webp)
+[![Codex asks for approval to post its fix in the staging channel](https://rim-platform.org/assets/demos/staging-worker.webp)](https://rim-platform.org/#agent-demo)
+
+In the demo, Codex uses the Kubernetes Pods plugin to find the startup error.
 
 RIM is built for small teams who want their conversations and coding agents in one place they
 control. The agent reads only the channels you allow and works in your project. RIM asks you to
