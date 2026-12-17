@@ -477,6 +477,8 @@ there.
 | `agents.send_conversation_to_cloud` | Send channel to a cloud agent… | Agents | Desktop only |
 | `agents.send_message_to_cloud` | Send message to a cloud agent… | Agents | Desktop only |
 | `agents.rename_session` | Rename agent session… | Agents | Desktop only |
+| `agents.start_lead_session` | Start a team lead… | Agents | Desktop only; in a project with agent teams on (`specs/agent-data-flow-v1.md`, "Agent teams") |
+| `agents.stop_team` | Stop the agent team… | Agents | Desktop only; stops a project's lead and workers |
 | `plugins.discover` | Discover plugins | Plugins | |
 
 The `settings.open.*` commands open one settings tab each. The id is `settings.open.` and the
@@ -560,7 +562,8 @@ arguments it asks for when the macro runs (`ask`). The step's command is one of:
   `agents.choose_plugin_commands`, `agents.open_runs`, `agents.open_record`,
   `agents.clear_record`, `agents.connect_agent`, `agents.start_session`, `agents.stop_session`,
   `agents.ask_about_message`, `agents.ask_about_conversation`, `agents.brief_project`,
-  `agents.wrap_up_project` and `workspace.open_agent_sessions`
+  `agents.wrap_up_project`, `agents.start_lead_session`, `agents.stop_team` and
+  `workspace.open_agent_sessions`
 - a plugin command, `plugin.<pluginId>.<command>`: the plugin id has at least three segments
   of ASCII letters, digits and hyphens (`specs/plugin-protocol-v1.md`, section 2), the command's
   own id one or more segments of ASCII letters, digits, `_` and `-`, all joined by `.`. The

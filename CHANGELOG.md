@@ -21,6 +21,18 @@ tag `v<version>`, the version every crate in the workspace carries.
 
 ## [Unreleased]
 
+### Added
+
+- `docs/specs/agent-data-flow-v1.md` has an "Agent teams" section, the contract for a lead agent
+  that starts and directs worker agents in a project in the desktop app: off until the person turns
+  it on with an allowance of programs, models and workers at once; only the lead the person started
+  prompts workers, and only the workers it started; only the person answers permission requests;
+  each worker works in its own git worktree; reports go to a channel only through the usual send
+  confirmation. "Agents RIM starts" names the lead as the one exception to "only the person sends
+  an agent a prompt", and `docs/vision.md` says the same under "Working with agents".
+- Keybinds can name two more app commands, `agents.start_lead_session` and `agents.stop_team`. No
+  macro step can name them.
+
 ## [0.0.15] - 2026-12-15
 
 ### Added

@@ -71,6 +71,10 @@ These are the rules every agent feature is held to; `ROADMAP.md` says which exis
   see or limit that step.
 - **A built-in change waits for a person.** A confirmation covers one call with its exact arguments
   and expires.
+- **An agent directs other agents only as a lead the person started.** In a project with agent
+  teams turned on, a lead may start the agent programs the person allowed and give them tasks. It
+  reaches only the workers it started, never answers their permission requests, and never gives
+  them more than the project allows.
 - **Plugin commands are approved one by one.** An agent gets only the commands a plugin offers to
   agents and you approve for that agent. An outside agent still asks before an approved command
   that changes something. A dangerous command is only proposed for you to run.
