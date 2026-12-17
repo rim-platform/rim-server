@@ -256,6 +256,10 @@ applies to the lead and to each worker, except where this section says otherwise
   each, and how many of its workers may run at once, from 1 to 5. The app MUST say there that
   workers run as the person, with their own tools and permission settings, in folders RIM makes
   for them, and that RIM does not sandbox them.
+- A team can also have **instructions** the person writes once: for its lead, which the app puts in
+  the lead's first prompt for the person to read, change and send; and for its workers, which the
+  app adds to every task and message the lead sends a worker. A team can name, for each program,
+  the model a worker starts with when the lead names none; it is within the allowance.
 - Turning agent teams off, or deleting the project, stops every team's lead and workers. Removing
   a team stops its lead and workers and disconnects its lead's identities.
 
@@ -289,11 +293,14 @@ applies to the lead and to each worker, except where this section says otherwise
   an ended worker did. The worker's folder and branch stay, so its work is not lost.
 - A worker reads RIM with its program's identity in the project, as any session there does. It
   never gets the lead's tools, so a worker cannot start, reach or prompt another session.
-- The lead's task and messages become the worker's prompts. The worker's transcript MUST show which
-  of its prompts came from the lead and which from the person.
-- What the lead reads of a worker is the worker's own output: its messages, a summary of its tool
-  calls, its plan and the app's notices. It is untrusted, as message text is, and the lead is told
-  so. Reading a worker is not a read of RIM and does not go in the record.
+- The lead's task and messages become the worker's prompts, followed by the team's worker
+  instructions and a request to end with a short report, both marked as added by the app. The
+  worker's transcript MUST show which of its prompts came from the lead and which from the person.
+- What the lead reads of a worker is the worker's own output. By default it is the worker's latest
+  result, the last message of its last turn, which waiting for a worker also gives; the lead can ask
+  for everything instead: its messages, a summary of its tool calls, its plan and the app's notices.
+  Reading the result first keeps the tokens a team spends down. It is untrusted, as message text
+  is, and the lead is told so. Reading a worker is not a read of RIM and does not go in the record.
 - Only the person answers a worker's permission requests, as for any session. The lead sees that a
   worker waits for the person, and nothing more.
 - The person can send a worker a prompt of their own, and stop it, at any time.

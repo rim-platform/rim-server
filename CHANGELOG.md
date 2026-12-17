@@ -29,7 +29,8 @@ tag `v<version>`, the version every crate in the workspace carries.
   workers at once, its own report channel and one lead at a time; only a team's lead prompts
   workers, and only its own team's; only the person answers permission requests;
   each worker works in its own git worktree and is throwaway, stopped and forgotten when its lead
-  ends; reports go to a channel only through the usual send
+  ends; a team can have instructions for its lead and its workers and a default worker model, and
+  its lead reads a worker's latest result first to spend fewer tokens; reports go to a channel only through the usual send
   confirmation. "Agents RIM starts" names the lead as the one exception to "only the person sends
   an agent a prompt", and `docs/vision.md` says the same under "Working with agents".
 - Keybinds can name two more app commands, `agents.start_lead_session` and `agents.stop_team`. No
