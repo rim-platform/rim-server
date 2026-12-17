@@ -25,8 +25,9 @@ tag `v<version>`, the version every crate in the workspace carries.
 
 - `docs/specs/agent-data-flow-v1.md` has an "Agent teams" section, the contract for a lead agent
   that starts and directs worker agents in a project in the desktop app: off until the person turns
-  it on with an allowance of programs, models and workers at once; only the lead the person started
-  prompts workers, and only the workers it started; only the person answers permission requests;
+  it on; a project has up to 10 named teams, each with its own allowance of programs, models and
+  workers at once, its own report channel and one lead at a time; only a team's lead prompts
+  workers, and only its own team's; only the person answers permission requests;
   each worker works in its own git worktree; reports go to a channel only through the usual send
   confirmation. "Agents RIM starts" names the lead as the one exception to "only the person sends
   an agent a prompt", and `docs/vision.md` says the same under "Working with agents".

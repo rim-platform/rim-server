@@ -241,8 +241,9 @@ project follows "Agents RIM starts" and these rules.
 
 ## Agent teams
 
-In a project, the person can start a **lead**: a session whose agent may start **workers**, sessions
-of the agent programs the person added, and direct them. A lead can, for example, have one program
+In a project, the person can make named **teams**, for example "Frontend", "DevOps" and
+"Security", and start a **lead** for each: a session whose agent may start **workers**, sessions of
+the agent programs the person added, and direct them. A lead can, for example, have one program
 change the code and another review the change. Every rule of "Agents RIM starts" and "Projects"
 applies to the lead and to each worker, except where this section says otherwise.
 
@@ -250,35 +251,39 @@ applies to the lead and to each worker, except where this section says otherwise
 
 - Agent teams are off in every project. The person turns them on in the project's settings, and
   only in the desktop app.
-- Turning them on sets an **allowance**: the programs a lead may start, the models of each, and how
-  many workers may run at once, from 1 to 5. The app MUST say there that workers run as the person,
-  with their own tools and permission settings, in folders RIM makes for them, and that RIM does
-  not sandbox them.
-- Turning agent teams off, or deleting the project, stops its lead and workers.
+- With agent teams on, the person makes up to 10 teams in the project, each with a name unique in
+  the project. Each team has its own **allowance**: the programs its lead may start, the models of
+  each, and how many of its workers may run at once, from 1 to 5. The app MUST say there that
+  workers run as the person, with their own tools and permission settings, in folders RIM makes
+  for them, and that RIM does not sandbox them.
+- Turning agent teams off, or deleting the project, stops every team's lead and workers. Removing
+  a team stops its lead and workers and disconnects its lead's identities.
 
 ### The lead
 
 - The person starts a lead with the app's own control. No command, macro, plugin, pipeline or
   agent starts one.
-- A project runs at most one lead at a time.
-- The lead reads RIM with an identity of its own: a paired identity of its program for leading in
-  that project, apart from the program's other identity in the project ("What agents read in a
+- Each team runs at most one lead at a time; several teams of a project can run at once.
+- The lead reads RIM with an identity of its own: a paired identity of its program for leading that
+  team, apart from the program's other identities in the project ("What agents read in a
   project"). It has the project's read grants, and only that identity gets the tools below.
 - The lead's tools let it list the programs and models the allowance permits; start a worker with a
   task; list its workers; read what a worker did; send a worker a message; wait for its workers; and
   stop a worker. With a report channel (below) it can also ask to post a report.
-- A lead reaches only the workers it started, also after it is reopened. It never reaches another
-  session, the person's own sessions included.
+- Workers belong to their team. A lead reaches only its own team's workers, also those an earlier
+  lead of the team started, of any program. It never reaches another team's sessions or any other
+  session, the person's own included.
 
 ### Workers
 
 - **Within the allowance, starting a worker does not ask.** A start that names another program or
-  model, or would run more workers at once than the allowance permits, waits for the person. The
-  confirmation shows the program, the model, the folder, the branch and the whole task. It covers
-  that one start and expires after 60 seconds. The person's answer never changes the allowance.
-- Each worker works in a git worktree of the project's folder, on a new branch, which the app makes
-  next to the folder, not inside it. A project whose folder is not a git repository cannot start
-  workers. RIM never deletes a worker's folder or branch.
+  model, or would run more of the team's workers at once than its allowance permits, waits for the
+  person. The confirmation shows the team, the program, the model, the branch and the whole task. It
+  covers that one start and expires after 60 seconds. The person's answer never changes the
+  allowance.
+- Each worker works in a git worktree of the project's folder, on a new branch named after its team
+  and its own name, which the app makes next to the folder, not inside it. A project whose folder is
+  not a git repository cannot start workers. RIM never deletes a worker's folder or branch.
 - A worker reads RIM with its program's identity in the project, as any session there does. It
   never gets the lead's tools, so a worker cannot start, reach or prompt another session.
 - The lead's task and messages become the worker's prompts. The worker's transcript MUST show which
@@ -299,24 +304,24 @@ applies to the lead and to each worker, except where this section says otherwise
 
 ### Reports
 
-- The person can name one of the project's channels as the team's **report channel**. Without one,
-  what the workers did stays in the app, on the person's device.
+- The person can name one of the project's channels as a team's **report channel**; each team has
+  its own or none. Without one, what the workers did stays in the app, on the person's device.
 - With one, the lead can ask to post a report there. It goes through the same confirmation as any
   message an agent sends ("Sending"), so the person sees the whole text before their teammates do.
 - The report channel needs reading turned on in the project, since sending needs a read grant.
 
 ### Stopping
 
-- The person can stop the lead, any worker, or the whole team at once.
+- The person can stop a lead, any worker, or a whole team at once.
 - Stopping the lead does not stop its workers, so their work is not lost; the person stops them
   separately or together.
 - When the account locks, every session stops, the lead and the workers with them.
 
 ### Where it is kept
 
-- The allowance, the report channel, the lead's identity and which sessions were the lead and its
-  workers stay on the device, sealed with the account vault, like the rest of a project's agent
-  parts, and reach no server.
+- The teams, their allowances and report channels, the leads' identities and which sessions were a
+  team's lead and workers stay on the device, sealed with the account vault, like the rest of a
+  project's agent parts, and reach no server.
 - RIM keeps no transcript of the lead or of a worker.
 
 ### Why this is safe enough

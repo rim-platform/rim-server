@@ -477,8 +477,8 @@ there.
 | `agents.send_conversation_to_cloud` | Send channel to a cloud agent… | Agents | Desktop only |
 | `agents.send_message_to_cloud` | Send message to a cloud agent… | Agents | Desktop only |
 | `agents.rename_session` | Rename agent session… | Agents | Desktop only |
-| `agents.start_lead_session` | Start a team lead… | Agents | Desktop only; in a project with agent teams on (`specs/agent-data-flow-v1.md`, "Agent teams") |
-| `agents.stop_team` | Stop the agent team… | Agents | Desktop only; stops a project's lead and workers |
+| `agents.start_lead_session` | Start a team lead… | Agents | Desktop only; for a team of a project with agent teams on (`specs/agent-data-flow-v1.md`, "Agent teams") |
+| `agents.stop_team` | Stop an agent team… | Agents | Desktop only; stops one team's lead and workers |
 | `plugins.discover` | Discover plugins | Plugins | |
 
 The `settings.open.*` commands open one settings tab each. The id is `settings.open.` and the

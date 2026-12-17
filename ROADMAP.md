@@ -47,8 +47,9 @@ making it easy to start and reliable to keep open. New features are few, and ser
   sync between the person's devices through their home server (`docs/projects.md`). A handoff note says what comes
   next, and an agent can brief them from it. The contract is `docs/specs/agent-data-flow-v1.md`,
   "Projects".
-- Add **agent teams** to projects: a lead agent the person starts directs worker agents of other
-  programs, each in its own git worktree, within an allowance the person sets, and reports to them.
+- Add **agent teams** to projects: named teams, such as Frontend or Security, each with a lead
+  agent the person starts that directs worker agents of other programs, each in its own git
+  worktree, within the team's allowance the person sets, and reports to them.
   The contract is `docs/specs/agent-data-flow-v1.md`, "Agent teams".
 - Maintain the early `0.0.x` releases through the release checklist
   (`docs/operations/release-checklist.md`): signed server images and desktop builds for Linux
