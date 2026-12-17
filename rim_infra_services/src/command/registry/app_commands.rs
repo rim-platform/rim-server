@@ -611,6 +611,12 @@ pub(crate) const APP_COMMANDS: &[AppCommand] = &[
         "Rename agent session…",
         category::AGENTS,
     ),
+    app(
+        "agents.start_lead_session",
+        "Start a team lead…",
+        category::AGENTS,
+    ),
+    app("agents.stop_team", "Stop the agent team…", category::AGENTS),
     app("plugins.discover", "Discover plugins", category::PLUGINS),
 ];
 
@@ -663,6 +669,8 @@ pub(crate) const AGENT_MANAGEMENT_COMMANDS: &[&str] = &[
     "agents.ask_about_conversation",
     "agents.brief_project",
     "agents.wrap_up_project",
+    "agents.start_lead_session",
+    "agents.stop_team",
     "workspace.open_agent_sessions",
 ];
 
@@ -768,7 +776,7 @@ mod tests {
     /// Every agent-management id is an app command in category Agents.
     #[test]
     fn agent_management_commands_are_app_commands() {
-        assert_eq!(AGENT_MANAGEMENT_COMMANDS.len(), 18);
+        assert_eq!(AGENT_MANAGEMENT_COMMANDS.len(), 20);
         for id in AGENT_MANAGEMENT_COMMANDS {
             let definition = app_command(id).unwrap_or_else(|| panic!("{id} is an app command"));
             assert_eq!(definition.category, category::AGENTS, "{id}");

@@ -17,8 +17,10 @@ agents.refuse_request
 agents.rename_session
 agents.send_conversation_to_cloud
 agents.send_message_to_cloud
+agents.start_lead_session
 agents.start_session
 agents.stop_session
+agents.stop_team
 agents.wrap_up_project
 app.check_for_updates
 app.close_window
