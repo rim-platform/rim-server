@@ -616,7 +616,7 @@ pub(crate) const APP_COMMANDS: &[AppCommand] = &[
         "Start a team lead…",
         category::AGENTS,
     ),
-    app("agents.stop_team", "Stop the agent team…", category::AGENTS),
+    app("agents.stop_team", "Stop an agent team…", category::AGENTS),
     app("plugins.discover", "Discover plugins", category::PLUGINS),
 ];
 
