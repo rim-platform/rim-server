@@ -270,8 +270,7 @@ applies to the lead and to each worker, except where this section says otherwise
 - The lead's tools let it list the programs and models the allowance permits; start a worker with a
   task; list its workers; read what a worker did; send a worker a message; wait for its workers; and
   stop a worker. With a report channel (below) it can also ask to post a report.
-- Workers belong to their team. A lead reaches only its own team's workers, also those an earlier
-  lead of the team started, of any program. It never reaches another team's sessions or any other
+- A lead reaches only its own team's workers. It never reaches another team's sessions or any other
   session, the person's own included.
 
 ### Workers
@@ -284,6 +283,10 @@ applies to the lead and to each worker, except where this section says otherwise
 - Each worker works in a git worktree of the project's folder, on a new branch named after its team
   and its own name, which the app makes next to the folder, not inside it. A project whose folder is
   not a git repository cannot start workers. RIM never deletes a worker's folder or branch.
+- Workers are **throwaway**, like a coding agent's subagents. A worker is not kept with the
+  person's recent sessions and cannot be reopened. When its team's lead session ends, however it
+  ends, the app stops the team's workers and forgets them; until then the lead can still read what
+  an ended worker did. The worker's folder and branch stay, so its work is not lost.
 - A worker reads RIM with its program's identity in the project, as any session there does. It
   never gets the lead's tools, so a worker cannot start, reach or prompt another session.
 - The lead's task and messages become the worker's prompts. The worker's transcript MUST show which
@@ -313,14 +316,14 @@ applies to the lead and to each worker, except where this section says otherwise
 ### Stopping
 
 - The person can stop a lead, any worker, or a whole team at once.
-- Stopping the lead does not stop its workers, so their work is not lost; the person stops them
-  separately or together.
+- Stopping the lead stops its workers too, as its end does. The person can stop a single worker and
+  let the lead go on.
 - When the account locks, every session stops, the lead and the workers with them.
 
 ### Where it is kept
 
 - The teams, their allowances and report channels, the leads' identities and which sessions were a
-  team's lead and workers stay on the device, sealed with the account vault, like the rest of a
+  team's lead stay on the device, sealed with the account vault, like the rest of a
   project's agent parts, and reach no server.
 - RIM keeps no transcript of the lead or of a worker.
 
