@@ -285,8 +285,8 @@ applies to the lead and to each worker, except where this section says otherwise
   covers that one start and expires after 60 seconds. The person's answer never changes the
   allowance.
 - Each worker works in a git worktree of the project's folder, on a new branch named after its team
-  and its own name, which the app makes next to the folder, not inside it. RIM never deletes a
-  worker's folder or branch.
+  and its own name, which the app makes next to the folder, not inside it. RIM deletes a worker's
+  folder or branch only when the person cleans that worker up (below), never on its own.
 - A project's folder that is not itself in a git repository but holds repositories one level down,
   such as a folder with a server and a client repository, gives each worker a folder laid out like
   it: a worktree of each repository the lead names when it starts the worker, all of them when it
@@ -308,6 +308,24 @@ applies to the lead and to each worker, except where this section says otherwise
   person's recent sessions and cannot be reopened. When its team's lead session ends, however it
   ends, the app stops the team's workers and forgets them; until then the lead can still read what
   an ended worker did. The worker's folder and branch stay, so its work is not lost.
+- **Past workers.** The app keeps, on the person's device and sealed like their recent sessions, a
+  history of each project's ended workers: up to the 50 newest per project. An entry holds the
+  worker's name, team, program and model, when it ran and how it ended (done, stopped, failed,
+  ended with its lead, or ended when the app closed), the lead's task, the worker's last result as
+  the lead would read it (marked as the worker's own words), its branch, its folder, the
+  repositories it had and the commit each started from. Never its transcript. A lead never reads
+  this history; the person can give a new lead a branch to build on. Forgetting an entry removes the
+  entry only.
+- For a past worker the person can see what changed, read from git at that moment: the commits on
+  its branch since it started, the files changed with lines added and removed, whether the branch
+  is merged into the repository's current branch, and whether its folder has uncommitted changes.
+  Not the lines of the diff. The app opens the worker's folder in the file manager on request.
+- **Clean up** deletes an ended worker's folder (its worktree) and its branch, after a
+  confirmation that names both. When the folder has uncommitted changes, or the branch has commits
+  that are not merged, the confirmation says so and does nothing until the person agrees to lose
+  them. The person may keep the branch and delete only the folder. The app acts only on a folder
+  that is a worker folder it made, and only on that worker's `rim/` branch; a running worker is
+  stopped first, never cleaned up.
 - A worker reads RIM with its program's identity in the project, as any session there does. It
   never gets the lead's tools, so a worker cannot start, reach or prompt another session.
 - The lead's task and messages become the worker's prompts, followed by the team's worker
