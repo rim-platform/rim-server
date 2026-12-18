@@ -297,6 +297,13 @@ applies to the lead and to each worker, except where this section says otherwise
   says why. A project whose folder neither is nor holds a git repository cannot start workers.
 - A worker starts from each repository's last commit. What the lead has not committed is not in
   the worker's folder.
+- A start is pending while it waits for the person or for git, and a pending start counts against
+  the team's allowance as a running worker does, so starts made at the same time cannot together
+  run more workers than the allowance permits without asking. Stopping the team, its lead ending,
+  turning teams off, and removing the team or changing its settings cancel its pending starts: a
+  confirmation still open closes, and no worker starts. The lead is told the start was cancelled,
+  and where a worker folder already made was left; RIM does not delete it.
+- Waiting for workers whose lead ended while the wait ran answers that they ended with their lead.
 - Workers are **throwaway**, like a coding agent's subagents. A worker is not kept with the
   person's recent sessions and cannot be reopened. When its team's lead session ends, however it
   ends, the app stops the team's workers and forgets them; until then the lead can still read what
