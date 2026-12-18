@@ -289,12 +289,14 @@ applies to the lead and to each worker, except where this section says otherwise
   folder or branch only when the person cleans that worker up (below), never on its own.
 - A project's folder that is not itself in a git repository but holds repositories one level down,
   such as a folder with a server and a client repository, gives each worker a folder laid out like
-  it: a worktree of each repository the lead names when it starts the worker, all of them when it
-  names none, each on the same new branch name, and a copy of the plain files at the top of the
-  project's folder that are not hidden, so the worker reads the same instructions. A copy is the
-  worker's own; changing it does not change the project's file. A start that names repositories in
-  a folder that is one repository, or one the folder does not hold, is refused with a sentence that
-  says why. A project whose folder neither is nor holds a git repository cannot start workers.
+  it: a worktree of each repository the lead names when it starts the worker (at most 20), all of
+  them when it names none and the folder holds at most 20, each on the same new branch name, and a
+  copy of the plain files at the top of the project's folder that are not hidden, so the worker
+  reads the same instructions. A copy is the worker's own; changing it does not change the project's
+  file. A start that names repositories in a folder that is one repository, or one the folder does
+  not hold, is refused with a sentence that says why, as is a start that names none in a folder
+  holding more than 20. A project whose folder neither is nor holds a git repository cannot start
+  workers.
 - A worker starts from each repository's last commit. What the lead has not committed is not in
   the worker's folder.
 - A start is pending while it waits for the person or for git, and a pending start counts against
@@ -315,14 +317,18 @@ applies to the lead and to each worker, except where this section says otherwise
   the lead would read it (marked as the worker's own words), its branch, its folder, the
   repositories it had and the commit each started from. Never its transcript. A lead never reads
   this history; the person can give a new lead a branch to build on. Forgetting an entry removes the
-  entry only.
+  entry only. Past workers of a team that was removed, or of every team while the project's teams
+  are off, stay listed on the project's page with their team's name.
 - For a past worker the person can see what changed, read from git at that moment: the commits on
   its branch since it started, the files changed with lines added and removed, whether the branch
-  is merged into the repository's current branch, and whether its folder has uncommitted changes.
+  is merged into the branch the worker started from (the repository's current branch when that
+  branch is gone or the worker started on no branch), naming the branch checked, whether its
+  folder has uncommitted changes, and how many files in it git ignores.
   Not the lines of the diff. The app opens the worker's folder in the file manager on request.
 - **Clean up** deletes an ended worker's folder (its worktree) and its branch, after a
-  confirmation that names both. When the folder has uncommitted changes, or the branch has commits
-  that are not merged, the confirmation says so and does nothing until the person agrees to lose
+  confirmation that names both. When the folder has uncommitted changes or files git ignores
+  (removing a worktree removes those too), or the branch has commits that are not merged, the
+  confirmation says so and does nothing until the person agrees to lose
   them. The person may keep the branch and delete only the folder. The app acts only on a folder
   that is a worker folder it made, and only on that worker's `rim/` branch; a running worker is
   stopped first, never cleaned up.
