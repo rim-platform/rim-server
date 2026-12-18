@@ -285,8 +285,18 @@ applies to the lead and to each worker, except where this section says otherwise
   covers that one start and expires after 60 seconds. The person's answer never changes the
   allowance.
 - Each worker works in a git worktree of the project's folder, on a new branch named after its team
-  and its own name, which the app makes next to the folder, not inside it. A project whose folder is
-  not a git repository cannot start workers. RIM never deletes a worker's folder or branch.
+  and its own name, which the app makes next to the folder, not inside it. RIM never deletes a
+  worker's folder or branch.
+- A project's folder that is not itself in a git repository but holds repositories one level down,
+  such as a folder with a server and a client repository, gives each worker a folder laid out like
+  it: a worktree of each repository the lead names when it starts the worker, all of them when it
+  names none, each on the same new branch name, and a copy of the plain files at the top of the
+  project's folder that are not hidden, so the worker reads the same instructions. A copy is the
+  worker's own; changing it does not change the project's file. A start that names repositories in
+  a folder that is one repository, or one the folder does not hold, is refused with a sentence that
+  says why. A project whose folder neither is nor holds a git repository cannot start workers.
+- A worker starts from each repository's last commit. What the lead has not committed is not in
+  the worker's folder.
 - Workers are **throwaway**, like a coding agent's subagents. A worker is not kept with the
   person's recent sessions and cannot be reopened. When its team's lead session ends, however it
   ends, the app stops the team's workers and forgets them; until then the lead can still read what
