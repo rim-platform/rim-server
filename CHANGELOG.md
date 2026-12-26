@@ -21,6 +21,8 @@ tag `v<version>`, the version every crate in the workspace carries.
 
 ## [Unreleased]
 
+## [0.0.16] - 2026-12-26
+
 ### Added
 
 - `docs/specs/agent-data-flow-v1.md` has an "Agent teams" section, the contract for a lead agent
@@ -1488,7 +1490,8 @@ tag `v<version>`, the version every crate in the workspace carries.
   volumes a root Caddy wrote keep working. `docker compose cp` into a container now fails;
   `docs/self-hosting.md` shows how to pass a file in instead.
 
-[Unreleased]: https://github.com/rim-platform/rim-server/compare/v0.0.15...HEAD
+[Unreleased]: https://github.com/rim-platform/rim-server/compare/v0.0.16...HEAD
+[0.0.16]: https://github.com/rim-platform/rim-server/compare/v0.0.15...v0.0.16
 [0.0.15]: https://github.com/rim-platform/rim-server/compare/v0.0.14...v0.0.15
 [0.0.14]: https://github.com/rim-platform/rim-server/compare/v0.0.13...v0.0.14
 [0.0.13]: https://github.com/rim-platform/rim-server/compare/v0.0.12...v0.0.13
