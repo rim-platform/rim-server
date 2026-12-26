@@ -47,7 +47,7 @@ percent-encoding = "2.3"
 anyhow = "1.0.99"
 base64 = "0.23.1"
 metrics = "0.24.6"
-metrics-exporter-prometheus = { version = "0.18.3", default-features = false }
+metrics-exporter-prometheus = { version = "0.19.0", default-features = false }
 migration = { path = "../migration" }
 async-trait = "0.1.89"
 log = "0.4"
