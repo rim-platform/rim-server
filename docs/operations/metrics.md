@@ -47,8 +47,7 @@ It remote-writes them to `GRAFANA_CLOUD_METRICS_URL` with `GRAFANA_CLOUD_METRICS
 `GRAFANA_CLOUD_METRICS_TOKEN` from `deploy/.env` (`deploy/.env.example` says where Grafana Cloud
 shows them); any Prometheus remote-write endpoint with basic authentication works the same way.
 Samples the endpoint does not accept are kept in Alloy's volume and retried for up to two
-hours. The dashboards and alert rules that read these series are in the
-[rim-monitoring](https://github.com/rim-platform/rim-monitoring) repository.
+hours. Build your own dashboards and alert rules on these series.
 
 ### Container metrics
 

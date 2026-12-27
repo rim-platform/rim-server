@@ -24,6 +24,7 @@ that RIM is ready for production, waits for that outside review (`docs/security-
 | The programmable layer | A command registry with typed arguments, sensitivity tiers and confirmations, where every button is also a command for the palette, a keybind, a macro or a Home box; refusals that say why a command did not run; macros kept with your account; keybinds with layers and an opt-in Vim profile; pipelines that can welcome people as a bot; workspace state; channel lenses |
 | Plugins | Local-process plugins on the desktop and sandboxed web plugins on the desktop and the web; a TypeScript SDK and a frozen protocol; per-workspace registries of publisher-signed plugins; plugins that run the app's own commands a person grants them; four first-party plugins (Kubernetes pods, GitHub pull requests, polls, releases) |
 | AI agents | The assistant built into RIM, with your own Anthropic or OpenAI key, whose changes wait for confirmation. Agents on your computer, such as Claude Code, connect to the desktop app: they read only the channels you grant, every send or change waits for your approval, and a run view shows what each was given. The desktop app can also install and start agent programs (Claude Code, Codex, Gemini CLI, GitHub Copilot, opencode, Goose) in a folder and direct them from RIM, and hand a message or thread to a cloud agent such as GitHub Copilot's, which works on a repository and can open a pull request. The contract is `docs/specs/agent-data-flow-v1.md` |
+| Projects | A person's own grouping of workspaces, channels and links, which shows what is new and syncs between their devices through their home server (`docs/projects.md`). In the desktop app a project also has a folder, agent sessions, a handoff note that says what comes next, and a brief an agent writes from it. Agent teams, off until the person turns them on: named teams, such as Frontend or Security, each with a lead agent the person starts that directs worker agents, each in its own git worktree, within the allowance the person sets. The contract is `docs/specs/agent-data-flow-v1.md`, "Projects" and "Agent teams" |
 | Bots and webhooks | Bot accounts an Owner or Moderator creates, with revocable tokens and a small REST API; one incoming webhook URL per channel, bound to a bot, with formats anyone can write and ready-made ones for GitHub and Grafana |
 | Identity | Accounts are key pairs: identity and device keys, an OPAQUE account password, device linking by code, a recovery phrase and an identity-key backup |
 | Encryption | MLS for DMs and private groups with a hybrid X25519 + ML-KEM-768 key agreement; channels stay plaintext |
@@ -42,15 +43,6 @@ making it easy to start and reliable to keep open. New features are few, and ser
 - Make the first minutes short: a new person joins a workspace, exchanges messages and tries one
   plugin, webhook or agent without help.
 - Move RIM's own development into a RIM workspace, so every feature is used daily.
-- Add **projects** to the desktop app: a person's own grouping of workspaces, channels, a folder and
-  agent sessions, which shows what is new and where they stopped. Its workspaces, channels and links
-  sync between the person's devices through their home server (`docs/projects.md`). A handoff note says what comes
-  next, and an agent can brief them from it. The contract is `docs/specs/agent-data-flow-v1.md`,
-  "Projects".
-- Add **agent teams** to projects: named teams, such as Frontend or Security, each with a lead
-  agent the person starts that directs worker agents of other programs, each in its own git
-  worktree, within the team's allowance the person sets, and reports to them.
-  The contract is `docs/specs/agent-data-flow-v1.md`, "Agent teams".
 - Maintain the early `0.0.x` releases through the release checklist
   (`docs/operations/release-checklist.md`): signed server images and desktop builds for Linux
   and Windows, with feedback from people trying them.

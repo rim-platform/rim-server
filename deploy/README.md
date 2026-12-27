@@ -286,9 +286,8 @@ alias dc='docker compose -f deploy/compose.yml -f deploy/compose.relay.yml -f de
 dc up -d
 ```
 
-The dashboards and alert rules that read these series are in the
-[rim-monitoring](https://github.com/rim-platform/rim-monitoring) repository;
-`docs/operations/metrics.md` lists the metrics.
+Build your own dashboards and alert rules on these series; `docs/operations/metrics.md` lists the
+metrics.
 
 ## Another proxy
 
