@@ -175,9 +175,11 @@ commits pending changes first, without waiting (the server refuses its message o
   added package's lifetime when a device processes the Commit, so a package must outlive the
   Commit retention a catching-up device may need.)
 - **Rotation**: on start and every 12 hours while running, a device tops up to 20 when fewer than
-  10 remain, uploads a new last-resort package when the current one expires within 7 days or was
-  claimed more than 5 times (`MlsKeyPackageStatus.lastResortClaims`), and deletes private keys of
-  its packages that expired or were replaced more than 7 days ago. Uploading is also the device's MLS-activity signal.
+  10 remain, uploads a new last-resort package when the current one expires within 60 days (about
+  30 days after its upload) or was claimed more than 5 times
+  (`MlsKeyPackageStatus.lastResortClaims`), and deletes private keys of its packages that expired
+  or were replaced more than 7 days ago. Uploading is also the device's MLS-activity signal, so a
+  device in use must upload well within the 60 days a device stays MLS-active without one.
 - **Server validation at upload**: the bytes decode as an `MLSMessage` carrying a `KeyPackage`; the
   suite is in the server's accepted list (`[0x004F]`); OpenMLS validation passes (signature, protocol
   version); the credential is a basic credential whose `mls-key` statement verifies under **the
