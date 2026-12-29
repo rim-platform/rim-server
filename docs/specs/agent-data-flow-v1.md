@@ -343,7 +343,10 @@ otherwise.
   branch is gone or the worker started on no branch), naming the branch checked, whether its
   folder has uncommitted changes, and how many files in it git ignores.
   Not the lines of the diff. The app opens the worker's folder in the file manager on request.
-- The person sees the same of an ended lead's branch and folder.
+- **Ended leads** are kept in the same way, up to the 50 newest per project apart from the workers:
+  an entry holds the lead's name, team, program and model, when it ran and how it ended, its branch,
+  its folder and where each repository started. The person sees the same changes of it and can clean
+  it up or forget it, also once it is no longer with their recent sessions and cannot be reopened.
 - **Clean up** deletes an ended worker's or an ended lead's folder (its worktree) and its branch,
   after a confirmation that names both. When the folder has uncommitted changes or files git ignores
   (removing a worktree removes those too), or the branch has commits that are not merged, the
