@@ -128,6 +128,7 @@ workspace.navigate_panel_left
 workspace.navigate_panel_right
 workspace.new_project
 workspace.open_agent_sessions
+workspace.open_agent_sessions_menu
 workspace.open_agents
 workspace.open_audit_log
 workspace.open_bots
@@ -143,6 +144,7 @@ workspace.rename
 workspace.revoke_invite
 workspace.show_shortcuts
 workspace.switch_project
+workspace.toggle_agent_session
 workspace.toggle_channel_bots
 workspace.toggle_conversation_members
 workspace.toggle_lens_picker

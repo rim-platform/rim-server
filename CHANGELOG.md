@@ -21,6 +21,11 @@ tag `v<version>`, the version every crate in the workspace carries.
 
 ## [Unreleased]
 
+### Added
+
+- Keybinds can name two more app commands, `workspace.toggle_agent_session` and
+  `workspace.open_agent_sessions_menu`. No macro step can name them.
+
 ## [0.0.16] - 2026-12-26
 
 ### Added
