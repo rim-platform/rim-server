@@ -516,7 +516,7 @@ key inside the encryption, is UTF-8 JSON with the same strict rules:
   deletion (it can drop a row anyway), and a moderator outside a group must be able to delete.
 - **Server metadata, visible to the server**: reactions (emoji, who, when), pins (which message,
   who), thread membership (`thread_id`, the thread rows), the forward origin
-  (`forwarded_from_message_id`), read states, `has_attachments`, attachment sizes, sender device,
+  (`forwarded_from_message_id`), read states, read receipts, `has_attachments`, attachment sizes, sender device,
   send and edit times, mentions (below). Reactions and pins stay metadata so the server-side
   counters, events and `pinnedMessages` keep working; what they leak is the emoji and that someone
   reacted to or pinned a given message, not the message's content.

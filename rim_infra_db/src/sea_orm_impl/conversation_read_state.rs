@@ -180,4 +180,62 @@ impl ConversationReadStateRepository for SeaOrmConversationReadStateRepository {
 
         Ok(result.rows_affected() > 0)
     }
+
+    async fn advance_receipt(
+        &self,
+        user_id: UserId,
+        conversation_id: ConversationId,
+        up_to: DateTime<Utc>,
+    ) -> RepoResult<Option<DateTime<Utc>>> {
+        let user_uuid: Uuid = user_id.into();
+        let conv_uuid: Uuid = conversation_id.into();
+        let ts: chrono::DateTime<chrono::FixedOffset> = up_to.into();
+
+        // One statement, so concurrent receipts of one person never move it backward.
+        self.db
+            .query_one_raw(Statement::from_sql_and_values(
+                DbBackend::Postgres,
+                r#"INSERT INTO direct_read_receipt (user_id, conversation_id, read_up_to)
+                   SELECT $1::uuid, $2::uuid, m.sent_at
+                   FROM message m
+                   WHERE m.conversation_id = $2::uuid
+                     AND m.thread_id IS NULL
+                     AND m.sent_by <> $1::uuid
+                     AND m.sent_at <= $3::timestamptz
+                   ORDER BY m.sent_at DESC
+                   LIMIT 1
+                   ON CONFLICT (user_id, conversation_id)
+                   DO UPDATE SET read_up_to = EXCLUDED.read_up_to
+                   WHERE direct_read_receipt.read_up_to < EXCLUDED.read_up_to
+                   RETURNING read_up_to"#,
+                [user_uuid.into(), conv_uuid.into(), ts.into()],
+            ))
+            .await
+            .map_err(map_db_err)?
+            .map(|row| row.try_get("", "read_up_to").map_err(map_db_err))
+            .transpose()
+    }
+
+    async fn receipts(
+        &self,
+        conversation_id: ConversationId,
+    ) -> RepoResult<Vec<(UserId, DateTime<Utc>)>> {
+        let conv_uuid: Uuid = conversation_id.into();
+        self.db
+            .query_all_raw(Statement::from_sql_and_values(
+                DbBackend::Postgres,
+                "SELECT user_id, read_up_to FROM direct_read_receipt WHERE conversation_id = $1",
+                [conv_uuid.into()],
+            ))
+            .await
+            .map_err(map_db_err)?
+            .into_iter()
+            .map(|row| {
+                let user_id: Uuid = row.try_get("", "user_id").map_err(map_db_err)?;
+                let read_up_to: DateTime<Utc> =
+                    row.try_get("", "read_up_to").map_err(map_db_err)?;
+                Ok((user_id.into(), read_up_to))
+            })
+            .collect()
+    }
 }

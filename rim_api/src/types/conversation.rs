@@ -358,6 +358,25 @@ impl From<rim_services::read_state::dto::UnreadCountDto> for UnreadCount {
     }
 }
 
+/// How far the two members of a direct conversation have told each other they have read.
+#[derive(SimpleObject, Clone, Debug)]
+pub struct DirectReadReceipt {
+    /// The other member has read the messages sent up to this time; null when they sent no
+    /// receipt.
+    pub peer_read_up_to: Option<chrono::DateTime<chrono::Utc>>,
+    /// The viewer's own receipt; null when they sent none.
+    pub my_read_up_to: Option<chrono::DateTime<chrono::Utc>>,
+}
+
+impl From<rim_services::read_state::dto::DirectReadReceiptDto> for DirectReadReceipt {
+    fn from(value: rim_services::read_state::dto::DirectReadReceiptDto) -> Self {
+        Self {
+            peer_read_up_to: value.peer_read_up_to,
+            my_read_up_to: value.my_read_up_to,
+        }
+    }
+}
+
 #[derive(SimpleObject, Clone, Debug)]
 pub struct MutedConversation {
     pub conversation_id: async_graphql::ID,

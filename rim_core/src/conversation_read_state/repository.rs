@@ -54,4 +54,28 @@ pub trait ConversationReadStateRepository: Send + Sync {
         conversation_id: ConversationId,
         to: DateTime<Utc>,
     ) -> RepoResult<bool>;
+
+    /// Moves the user's receipt forward to the newest top-level message by someone else sent at or
+    /// before `up_to`. The read marker stays as it is.
+    ///
+    /// Returns the receipt's new time; `None` when there is no such message, or the receipt is
+    /// already there or later.
+    ///
+    /// # Errors
+    /// Storage errors.
+    async fn advance_receipt(
+        &self,
+        user_id: UserId,
+        conversation_id: ConversationId,
+        up_to: DateTime<Utc>,
+    ) -> RepoResult<Option<DateTime<Utc>>>;
+
+    /// The receipts of a conversation, one per person who has sent any.
+    ///
+    /// # Errors
+    /// Storage errors.
+    async fn receipts(
+        &self,
+        conversation_id: ConversationId,
+    ) -> RepoResult<Vec<(UserId, DateTime<Utc>)>>;
 }

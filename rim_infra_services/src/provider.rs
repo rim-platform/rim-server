@@ -376,7 +376,8 @@ impl DefaultAppServiceProvider {
                 repos.for_read_state(),
                 read_state_observers,
             )
-            .with_db(db.clone()),
+            .with_db(db.clone())
+            .with_relay_repo(Arc::clone(&repos.relay_repo)),
         );
         let server_service: Arc<dyn ServerService> = Arc::new(
             crate::server::DefaultServerService::new(

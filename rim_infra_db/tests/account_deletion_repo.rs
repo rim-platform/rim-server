@@ -540,3 +540,48 @@ async fn a_tombstone_frees_the_username_and_is_found_by_id_only() {
     let standing = repo.standing(alice.id).await.unwrap().unwrap();
     assert!(standing.deleted_at.is_some());
 }
+
+/// The purge keeps the user row, so it deletes the person's receipts and DM settings itself; the
+/// other member's receipt in the same conversation stays.
+#[tokio::test]
+async fn read_receipts_and_dm_settings_go_with_the_account() {
+    let ctx = support::TestCtx::new().await;
+    let repo = repo(&ctx);
+    let (alice, bob) = (ctx.create_user("alice").await, ctx.create_user("bob").await);
+    let server = ctx.create_server("Shared").await;
+    let dm = ctx
+        .create_conversation(server.id, ConversationType::Direct)
+        .await;
+    for user in [alice.id, bob.id] {
+        sql(
+            &ctx,
+            &format!(
+                "INSERT INTO direct_read_receipt (user_id, conversation_id, read_up_to) \
+                 VALUES ('{user}', '{}', now()); \
+                 INSERT INTO user_dm_setting (user_id, outside, read_receipts) \
+                 VALUES ('{user}', 'none', true)",
+                dm.id
+            ),
+        )
+        .await;
+    }
+
+    let messages = repo.purge_messages(alice.id).await.unwrap();
+    assert!(messages.counts.contains(&("read_receipts", 1)));
+    let personal = repo.purge_personal_data(alice.id).await.unwrap();
+    assert!(personal.counts.contains(&("dm_settings", 1)));
+
+    for table in ["direct_read_receipt", "user_dm_setting"] {
+        for (user, left) in [(alice.id, 0), (bob.id, 1)] {
+            assert_eq!(
+                count(
+                    &ctx,
+                    &format!("SELECT count(*) FROM {table} WHERE user_id = '{user}'")
+                )
+                .await,
+                left,
+                "{table}"
+            );
+        }
+    }
+}

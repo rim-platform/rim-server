@@ -190,6 +190,50 @@ decide, and each may only tighten the one above it:
   and `Server.dmMemberDefault` are null in the direct space. A person whose relay is another server
   sets their choices there; both personal mutations are refused through the forward path.
 
+## Read Receipts In Direct Messages
+
+In a one-to-one DM each person can see how far the other has read. A read receipt says "I have
+read up to this message" and carries no time of reading. Groups, channels and thread replies have
+none.
+
+- **Reading and sending.** `directReadReceipt(workspaceId, conversationId)` answers both members'
+  receipts: `peerReadUpTo` (the other member's) and `myReadUpTo` (the caller's), each the `sentAt`
+  of a message, or null while there is none. A message counts as read when its `sentAt` is at or
+  before `peerReadUpTo`. `sendReadReceipt(input: { workspaceId, conversationId, readUpTo })` moves
+  the caller's receipt to the newest top-level message by the other member sent at or before
+  `readUpTo`, and answers whether it moved. A receipt never moves back. Both answer `VALIDATION`
+  for a channel or group, and refuse someone who is not a member as `markAsRead` does.
+- **Apart from the read marker.** The read marker is the person's own and moves back with
+  `markAsUnread` and forward with bulk marks and commands, so it says nothing to anyone else.
+  `markAsRead`, `markAllAsRead`, `markAsUnread` and the commands never send or change a receipt,
+  and a receipt never changes the marker, the unread counts or notifications.
+- **When a client sends one.** Only when the person has read the message, which is one of two
+  things. By staying: for one second without a break the DM is open, its timeline is at the
+  bottom, the window has focus, no lens filters the timeline and the person does not mark messages
+  read only by hand. Or by hand: they press "Mark as read" on the "New messages" line in the
+  timeline. Nothing else sends one: not "Mark as read" in a conversation's menu, "Mark all as
+  read", the Unreads page, `chat.mark_as_read`, an agent, a macro, a pipeline, a notification, or
+  the "New messages" line fading by itself. While the newest message from the other person cannot
+  be decrypted, nothing is sent; a later readable message sends as usual and covers it.
+- **The setting.** `myDmSettings.readReceipts` is the person's one choice for every DM, set with
+  `setMyReadReceipts(on)`: null until they answered, then true or false. A client sends a receipt
+  only when it is true: not when it is false, null or could not be read. It covers both
+  directions, so a client whose person did not turn it on shows no receipts either. The setting is
+  kept at the person's own server, and `setMyReadReceipts` is refused through the forward path.
+- **The host does not check the setting.** A DM may be hosted by a server that does not know the
+  person's choice, so `sendReadReceipt` stores what it is sent and `directReadReceipt` answers
+  whoever may read the DM. The client decides, and a modified one can do otherwise.
+- **Requests and blocks.** `sendReadReceipt` answers `false`, stores nothing and tells nobody while
+  the reader's message request for the DM is undecided or ignored, or while either member blocks
+  the other. It does not accept a cleared request, as posting does. `directReadReceipt` answers
+  null for both while the DM stays out of the caller's list. A host knows only the requests and
+  blocks of its own people: for a reader whose relay is another server, their client holds the
+  receipt back.
+- **Encrypted DMs** work the same way: receipts and their times are not encrypted.
+
+Listed in `serverInfo.capabilities` as `read_receipts`. For a DM on another server, a client looks
+at the host's capabilities for the receipts, and at its own server's for the setting.
+
 ## Archived Channels
 
 - Owner/Moderator archive and unarchive channels (`setConversationArchived`); other roles get
@@ -638,6 +682,12 @@ Two new `WorkspaceEvent` variants (snake_case fields, like every other variant):
   person alone, on each of their clients. It carries no counts: a client reads `unreadCounts`
   again. It is not recovered offline, so a client also reads `unreadCounts` when it reconnects or
   opens the workspace. Listed in `serverInfo.capabilities` as `read_marker`.
+- `{"type": "ReadReceiptAdvanced", "workspace_id": "…", "conversation_id": "…", "user_id": "…",
+  "read_up_to": "…"}`: `user_id` has read a direct conversation up to the message sent at
+  `read_up_to`. Delivered to its two members, `user_id`'s own other clients included, and nobody
+  else. A client only moves a receipt forward. It is not recovered offline, so a client reads
+  `directReadReceipt` again when it reconnects or opens the DM. Listed in
+  `serverInfo.capabilities` as `read_receipts`.
 - `{"type": "MessagesDeleted", "workspace_id": "…", "conversation_id": "…", "conversation_type":
   "Channel", "message_ids": ["…"], "thread_ids": ["…"]}`: `deleteMemberMessages` deleted these
   messages of one channel; `thread_ids` are the distinct threads of the deleted replies. Same

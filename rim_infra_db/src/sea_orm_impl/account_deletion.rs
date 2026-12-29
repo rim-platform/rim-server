@@ -466,6 +466,10 @@ impl AccountDeletionRepository for SeaOrmAccountDeletionRepository {
                         "read_states",
                         "DELETE FROM conversation_read_state WHERE user_id = $1",
                     ),
+                    (
+                        "read_receipts",
+                        "DELETE FROM direct_read_receipt WHERE user_id = $1",
+                    ),
                 ],
                 &[uuid(user_id)],
             )
@@ -567,6 +571,10 @@ impl AccountDeletionRepository for SeaOrmAccountDeletionRepository {
                     (
                         "keybinds",
                         "DELETE FROM keybind WHERE scope = 'user' AND subject_id = $1",
+                    ),
+                    (
+                        "dm_settings",
+                        "DELETE FROM user_dm_setting WHERE user_id = $1",
                     ),
                     ("home_layout", "DELETE FROM home_layout WHERE user_id = $1"),
                     ("projects", "DELETE FROM person_project WHERE user_id = $1"),

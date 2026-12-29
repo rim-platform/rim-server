@@ -135,6 +135,11 @@ pub fn user_can_see_event_as(event: &WorkspaceEvent, user_id: &str, is_guest: bo
             ..
         } => event_user_id.to_string() == user_id,
 
+        // Read receipts: the two members of the direct conversation.
+        WorkspaceEvent::ReadReceiptAdvanced {
+            member_user_ids, ..
+        } => member_user_ids.iter().any(|id| id.to_string() == user_id),
+
         // Workspace-level events: visible to all workspace members
         WorkspaceEvent::PresenceChanged { .. } => true,
         // Directory events: everyone but guests, who only learn about themselves.
@@ -273,6 +278,33 @@ mod tests {
         let other = rim_core::user::model::UserId::new().to_string();
         assert!(!user_can_see_event_as(&event, &other, false));
         assert!(!user_can_see_event_as(&event, &other, true));
+    }
+
+    /// A read receipt reaches the two members of the direct conversation, guests included, and
+    /// nobody else. Its JSON does not name the members.
+    #[test]
+    fn read_receipt_visible_to_both_members_only() {
+        let (reader, peer) = (UserId::new(), UserId::new());
+        let event = WorkspaceEvent::ReadReceiptAdvanced {
+            workspace_id: ServerId::new(),
+            conversation_id: ConversationId::new(),
+            user_id: reader,
+            read_up_to: chrono::Utc::now(),
+            member_user_ids: vec![reader, peer],
+        };
+        let stranger = UserId::new();
+        for is_guest in [false, true] {
+            assert!(user_can_see_event_as(&event, &reader.to_string(), is_guest));
+            assert!(user_can_see_event_as(&event, &peer.to_string(), is_guest));
+            assert!(!user_can_see_event_as(
+                &event,
+                &stranger.to_string(),
+                is_guest
+            ));
+        }
+        let json = serde_json::to_value(&event).unwrap();
+        assert_eq!(json["type"], "ReadReceiptAdvanced");
+        assert_eq!(json.get("member_user_ids"), None);
     }
 
     /// A channel-scoped pin has no `conversation_member` rows, so `member_user_ids` is empty;

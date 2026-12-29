@@ -38,6 +38,7 @@ pub const CAPABILITIES: &[&str] = &[
     "command_relative_minutes",
     "message_posted_via",
     "projects",
+    "read_receipts",
 ];
 
 /// The running server build, the API version it speaks and the optional features it runs.
@@ -206,7 +207,9 @@ impl ServerInfo {
     /// `read_marker` (`UnreadCount.unreadAfter`, `markAsUnread`, the `ReadMarkerRewound` event),
     /// `bot_events` (`Bot.seesMemberJoins`, the same field of `CreateBotInput` and `UpdateBotInput`,
     /// and `/api/bot/v1/events`), `pipeline_post_as_bot` (`PipelineActionGql.postAsBot`,
-    /// `PipelineActionInput.postAsBot`), `message_posted_via` (`Message.postedVia`).
+    /// `PipelineActionInput.postAsBot`), `message_posted_via` (`Message.postedVia`),
+    /// `read_receipts` (`directReadReceipt`, `sendReadReceipt`, `setMyReadReceipts`,
+    /// `MyDmSettings.readReceipts`, the `ReadReceiptAdvanced` event).
     /// A client ignores names it does not know.
     async fn capabilities(&self) -> Vec<String> {
         CAPABILITIES

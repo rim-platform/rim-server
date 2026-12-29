@@ -193,7 +193,8 @@ impl From<WorkspaceDmSettingDto> for WorkspaceDmSetting {
     }
 }
 
-/// Who may start a DM with the caller, as they chose and as it applies.
+/// Who may start a DM with the caller, as they chose and as it applies, and whether they use read
+/// receipts.
 #[derive(SimpleObject, Clone, Debug)]
 pub struct MyDmSettings {
     /// Their choice for DMs from outside their workspaces.
@@ -205,6 +206,9 @@ pub struct MyDmSettings {
     pub effective_outside: DmOutside,
     /// The floor that refuses DMs from outside; null when none does.
     pub outside_floor_from: Option<DmFloorSource>,
+    /// Whether they send and see read receipts in direct conversations; null until they answered.
+    /// While it is not true a client sends no receipt and shows none.
+    pub read_receipts: Option<bool>,
 }
 
 impl From<MyDmSettingsDto> for MyDmSettings {
@@ -214,6 +218,7 @@ impl From<MyDmSettingsDto> for MyDmSettings {
             workspaces: dto.workspaces.into_iter().map(Into::into).collect(),
             effective_outside: dto.effective_outside.into(),
             outside_floor_from: dto.outside_floor_from.map(Into::into),
+            read_receipts: dto.read_receipts,
         }
     }
 }

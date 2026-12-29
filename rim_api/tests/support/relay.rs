@@ -73,6 +73,12 @@ pub const MARK_READ: &str = r#"
 mutation Read($input: MarkAsReadInput!) { markAsRead(input: $input) }"#;
 pub const MARK_UNREAD: &str = r#"
 mutation Unread($input: MarkAsUnreadInput!) { markAsUnread(input: $input) }"#;
+pub const SEND_RECEIPT: &str = r#"
+mutation Receipt($input: SendReadReceiptInput!) { sendReadReceipt(input: $input) }"#;
+pub const READ_RECEIPT: &str = r#"
+query Receipt($workspaceId: ID!, $conversationId: ID!) {
+  directReadReceipt(workspaceId: $workspaceId, conversationId: $conversationId) { peerReadUpTo myReadUpTo }
+}"#;
 pub const HEADS: &str = r#"
 query Heads($serverId: ID!, $streams: [String!]!) { streamHeads(serverId: $serverId, streams: $streams) { stream seq } }"#;
 

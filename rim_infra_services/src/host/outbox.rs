@@ -94,11 +94,13 @@ pub(crate) fn route(event: &WorkspaceEvent, event_json: &Value) -> Route {
         | WorkspaceEvent::MemberLeft { .. }
         | WorkspaceEvent::MemberTimeoutChanged { .. }
         | WorkspaceEvent::MemberRoleChanged { .. } => Route::Directory,
-        // A read marker's rewind takes no `seq`: a client that does not know the event refuses it
-        // without applying it, and on a sequenced stream that would stall the events behind it.
+        // A read marker's rewind and a read receipt take no `seq`: a client that does not know the
+        // event refuses it without applying it, and on a sequenced stream that would stall the
+        // events behind it.
         WorkspaceEvent::TypingStarted { .. }
         | WorkspaceEvent::PresenceChanged { .. }
-        | WorkspaceEvent::ReadMarkerRewound { .. } => Route::Ephemeral,
+        | WorkspaceEvent::ReadMarkerRewound { .. }
+        | WorkspaceEvent::ReadReceiptAdvanced { .. } => Route::Ephemeral,
         _ => match event_json
             .get("conversation_id")
             .and_then(Value::as_str)
@@ -1587,6 +1589,30 @@ mod tests {
         assert_eq!(plans.len(), 1);
         assert_eq!(plans[0].stream, "e");
         assert_eq!(plans[0].recipients, vec![owner]);
+        assert!(planned(&event, &[other]).is_empty());
+    }
+
+    /// A read receipt goes unsequenced on `e`, to the conversation's two members: it names a
+    /// conversation, and on `c:` a client that does not know the event would hold the
+    /// conversation's later events until the stream is reconciled.
+    #[test]
+    fn a_read_receipt_goes_on_e_to_the_two_members_only() {
+        let reader = member(ServerMemberRole::Guest);
+        let peer = member(ServerMemberRole::Guest);
+        let other = member(ServerMemberRole::Member);
+        let event = WorkspaceEvent::ReadReceiptAdvanced {
+            workspace_id: ServerId::new(),
+            conversation_id: ConversationId::new(),
+            user_id: reader.user_id,
+            read_up_to: chrono::Utc::now(),
+            member_user_ids: vec![reader.user_id, peer.user_id],
+        };
+        let event_json = serde_json::to_value(&event).unwrap();
+        assert_eq!(route(&event, &event_json), Route::Ephemeral);
+        let plans = planned(&event, &[other.clone(), reader.clone(), peer.clone()]);
+        assert_eq!(plans.len(), 1);
+        assert_eq!(plans[0].stream, "e");
+        assert_eq!(plans[0].recipients, vec![reader, peer]);
         assert!(planned(&event, &[other]).is_empty());
     }
 

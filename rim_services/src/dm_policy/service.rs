@@ -45,4 +45,7 @@ pub trait DmPolicyService: Send + Sync {
         workspace_id: ServerId,
         members: MemberDm,
     ) -> ServiceResult<MyDmSettingsDto>;
+
+    /// Set whether the actor sends and sees read receipts in direct conversations.
+    async fn set_my_read_receipts(&self, actor: Actor, on: bool) -> ServiceResult<MyDmSettingsDto>;
 }

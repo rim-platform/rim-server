@@ -56,7 +56,8 @@ pub struct WorkspaceDmSettingDto {
     pub member_default: MemberDm,
 }
 
-/// Who may start a DM with a person, as they chose and as it applies.
+/// Who may start a DM with a person, as they chose and as it applies, and whether they use read
+/// receipts.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MyDmSettingsDto {
     /// Their choice for DMs from outside their workspaces.
@@ -67,6 +68,9 @@ pub struct MyDmSettingsDto {
     pub effective_outside: OutsideDm,
     /// The floor that refuses DMs from outside; `None` when no floor does.
     pub outside_floor_from: Option<DmFloorSourceDto>,
+    /// Whether they send and see read receipts in direct conversations; `None` until they
+    /// answered.
+    pub read_receipts: Option<bool>,
 }
 
 /// A workspace's DM rules.
