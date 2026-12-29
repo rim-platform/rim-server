@@ -126,6 +126,38 @@ async fn a_users_outside_choice_is_requests_until_they_choose() {
 }
 
 #[tokio::test]
+async fn read_receipts_are_unanswered_until_set_and_leave_the_outside_choice_alone() {
+    let p = people().await;
+    assert_eq!(p.repo.read_receipts(p.ada.id).await.unwrap(), None);
+
+    // The first answer creates the row with the default for DMs from outside.
+    p.repo.set_read_receipts(p.ada.id, true).await.unwrap();
+    assert_eq!(p.repo.read_receipts(p.ada.id).await.unwrap(), Some(true));
+    assert_eq!(p.repo.outside(p.ada.id).await.unwrap(), OutsideDm::Requests);
+
+    p.repo.set_outside(p.ada.id, OutsideDm::None).await.unwrap();
+    assert_eq!(
+        p.repo.read_receipts(p.ada.id).await.unwrap(),
+        Some(true),
+        "the choice for DMs from outside keeps the answer"
+    );
+    p.repo.set_read_receipts(p.ada.id, false).await.unwrap();
+    assert_eq!(p.repo.read_receipts(p.ada.id).await.unwrap(), Some(false));
+    assert_eq!(
+        p.repo.outside(p.ada.id).await.unwrap(),
+        OutsideDm::None,
+        "the answer keeps the choice for DMs from outside"
+    );
+}
+
+#[tokio::test]
+async fn a_choice_for_dms_from_outside_does_not_answer_for_read_receipts() {
+    let p = people().await;
+    p.repo.set_outside(p.ada.id, OutsideDm::None).await.unwrap();
+    assert_eq!(p.repo.read_receipts(p.ada.id).await.unwrap(), None);
+}
+
+#[tokio::test]
 async fn a_users_workspaces_carry_their_rules_and_the_users_choice() {
     let p = people().await;
     p.repo

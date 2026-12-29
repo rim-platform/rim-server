@@ -29,6 +29,13 @@ pub trait DmPolicyRepository: Send + Sync {
 
     async fn set_outside(&self, user_id: UserId, outside: OutsideDm) -> RepoResult<()>;
 
+    /// Whether a user sends and sees read receipts in direct conversations; `None` until they
+    /// answered.
+    async fn read_receipts(&self, user_id: UserId) -> RepoResult<Option<bool>>;
+
+    /// Set whether a user sends and sees read receipts. Their choice for DMs from outside stays.
+    async fn set_read_receipts(&self, user_id: UserId, on: bool) -> RepoResult<()>;
+
     /// Set a user's choice for DMs from a workspace's members.
     async fn set_member_choice(
         &self,

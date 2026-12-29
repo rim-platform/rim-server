@@ -53,6 +53,11 @@ struct OutsideRow {
 }
 
 #[derive(FromQueryResult)]
+struct ReadReceiptsRow {
+    read_receipts: Option<bool>,
+}
+
+#[derive(FromQueryResult)]
 struct WorkspaceRow {
     server_id: Uuid,
     name: String,
@@ -188,6 +193,26 @@ impl DmPolicyRepository for SeaOrmDmPolicyRepository {
             "INSERT INTO user_dm_setting (user_id, outside) VALUES ($1, $2) \
              ON CONFLICT (user_id) DO UPDATE SET outside = EXCLUDED.outside, updated_at = now()",
             vec![uuid(user_id), outside.as_str().into()],
+        )
+        .await
+    }
+
+    async fn read_receipts(&self, user_id: UserId) -> RepoResult<Option<bool>> {
+        Ok(self
+            .one::<ReadReceiptsRow>(
+                "SELECT read_receipts FROM user_dm_setting WHERE user_id = $1",
+                vec![uuid(user_id)],
+            )
+            .await?
+            .and_then(|row| row.read_receipts))
+    }
+
+    async fn set_read_receipts(&self, user_id: UserId, on: bool) -> RepoResult<()> {
+        self.execute(
+            "INSERT INTO user_dm_setting (user_id, read_receipts) VALUES ($1, $2) \
+             ON CONFLICT (user_id) \
+             DO UPDATE SET read_receipts = EXCLUDED.read_receipts, updated_at = now()",
+            vec![uuid(user_id), on.into()],
         )
         .await
     }
