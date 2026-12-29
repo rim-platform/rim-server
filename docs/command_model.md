@@ -336,6 +336,8 @@ there.
 | `workspace.leave` | Leave workspace… | Workspace | Opens the confirmation dialog |
 | `workspace.open_agents` | Open Agents | Agents | Desktop only |
 | `workspace.open_agent_sessions` | Open agent sessions | Agents | Desktop only |
+| `workspace.open_agent_sessions_menu` | Open the agent sessions menu | Agents | Desktop only |
+| `workspace.toggle_agent_session` | Switch between chat and agent session | Agents | Desktop only |
 | `workspace.open_projects` | Open Projects | Projects | Desktop only |
 | `workspace.new_project` | New project… | Projects | Desktop only; opens the dialog |
 | `workspace.switch_project` | Switch project… | Projects | Desktop only; opens the project menu |
@@ -562,8 +564,9 @@ arguments it asks for when the macro runs (`ask`). The step's command is one of:
   `agents.choose_plugin_commands`, `agents.open_runs`, `agents.open_record`,
   `agents.clear_record`, `agents.connect_agent`, `agents.start_session`, `agents.stop_session`,
   `agents.ask_about_message`, `agents.ask_about_conversation`, `agents.brief_project`,
-  `agents.wrap_up_project`, `agents.start_lead_session`, `agents.stop_team` and
-  `workspace.open_agent_sessions`
+  `agents.wrap_up_project`, `agents.start_lead_session`, `agents.stop_team`,
+  `workspace.open_agent_sessions`, `workspace.open_agent_sessions_menu` and
+  `workspace.toggle_agent_session`
 - a plugin command, `plugin.<pluginId>.<command>`: the plugin id has at least three segments
   of ASCII letters, digits and hyphens (`specs/plugin-protocol-v1.md`, section 2), the command's
   own id one or more segments of ASCII letters, digits, `_` and `-`, all joined by `.`. The
