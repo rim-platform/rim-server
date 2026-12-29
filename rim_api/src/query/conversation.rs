@@ -152,7 +152,8 @@ impl ReadStateQueries {
 
     /// Both members' read receipts in a direct conversation; both null while it stays out of the
     /// viewer's list, as a message request they have not accepted or because they blocked the
-    /// other member. `VALIDATION` for a channel or group; other errors as for `conversation`. Listed in `serverInfo.capabilities` as `read_receipts`.
+    /// other member. `VALIDATION` for a channel or group; other errors as for `conversation`.
+    /// Listed in `serverInfo.capabilities` as `read_receipts`.
     async fn direct_read_receipt(
         &self,
         ctx: &Context<'_>,
