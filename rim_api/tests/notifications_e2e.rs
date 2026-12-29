@@ -118,6 +118,18 @@ const MARK_AS_UNREAD: &str = r#"
 mutation MarkUnread($input: MarkAsUnreadInput!) { markAsUnread(input: $input) }
 "#;
 
+const DIRECT_READ_RECEIPT: &str = r#"
+query Receipt($workspaceId: ID!, $conversationId: ID!) {
+  receipt: directReadReceipt(workspaceId: $workspaceId, conversationId: $conversationId) {
+    peerReadUpTo myReadUpTo
+  }
+}
+"#;
+
+const SEND_READ_RECEIPT: &str = r#"
+mutation SendReceipt($input: SendReadReceiptInput!) { sendReadReceipt(input: $input) }
+"#;
+
 const SENT_AT: &str = r#"
 query Sent($serverId: ID!, $conversationId: ID!, $messageId: ID!) {
   message(serverId: $serverId, conversationId: $conversationId, messageId: $messageId) { sentAt }
@@ -1762,6 +1774,129 @@ async fn the_mark_as_unread_command_rewinds_the_marker() {
         f.unread_in(&f.carol, &f.general).await.map(|u| u.0),
         Some(2)
     );
+}
+
+impl Fixture {
+    /// `who` tells the other member of `conversation_id` they read up to `read_up_to`; whether
+    /// the receipt moved.
+    async fn send_receipt(
+        &self,
+        who: &Caller,
+        conversation_id: &str,
+        read_up_to: DateTime<Utc>,
+    ) -> bool {
+        let vars = json!({ "input": {
+            "workspaceId": self.server_id, "conversationId": conversation_id,
+            "readUpTo": read_up_to.to_rfc3339(),
+        } });
+        exec_ok(&self.schema, who.request(SEND_READ_RECEIPT, vars)).await["sendReadReceipt"]
+            .as_bool()
+            .expect("sendReadReceipt")
+    }
+
+    /// `(peerReadUpTo, myReadUpTo)` as `who` sees them in `conversation_id`.
+    async fn receipt(
+        &self,
+        who: &Caller,
+        conversation_id: &str,
+    ) -> (Option<DateTime<Utc>>, Option<DateTime<Utc>>) {
+        let vars = json!({ "workspaceId": self.server_id, "conversationId": conversation_id });
+        let data = exec_ok(&self.schema, who.request(DIRECT_READ_RECEIPT, vars)).await;
+        let time = |field: &str| {
+            let value = &data["receipt"][field];
+            (!value.is_null()).then(|| timestamp(value))
+        };
+        (time("peerReadUpTo"), time("myReadUpTo"))
+    }
+
+    /// `(userId, readUpTo)` of every `ReadReceiptAdvanced` emitted so far.
+    fn receipt_events(&self) -> Vec<(String, DateTime<Utc>)> {
+        self.events
+            .events()
+            .iter()
+            .filter_map(|event| match event {
+                WorkspaceEvent::ReadReceiptAdvanced {
+                    user_id,
+                    read_up_to,
+                    ..
+                } => Some((user_id.to_string(), *read_up_to)),
+                _ => None,
+            })
+            .collect()
+    }
+}
+
+/// A receipt in a DM shows to the other member as theirs and to the reader as their own, stops
+/// at the newest message read, and never moves back.
+#[tokio::test]
+async fn a_read_receipt_tells_the_other_member_how_far_someone_read() {
+    let f = setup().await;
+    let dm = f.create_dm(&f.alice, &f.bob).await;
+    let first = f.send(&f.alice, &dm, "first").await;
+    let second = f.send(&f.alice, &dm, "second").await;
+    let first_at = f.sent_at(&f.bob, &dm, &first).await;
+    let second_at = f.sent_at(&f.bob, &dm, &second).await;
+    assert_eq!(f.receipt(&f.alice, &dm).await, (None, None));
+
+    assert!(f.send_receipt(&f.bob, &dm, first_at).await);
+    assert_eq!(f.receipt(&f.alice, &dm).await, (Some(first_at), None));
+    assert_eq!(f.receipt(&f.bob, &dm).await, (None, Some(first_at)));
+
+    assert!(f.send_receipt(&f.bob, &dm, Utc::now()).await);
+    assert!(!f.send_receipt(&f.bob, &dm, first_at).await, "never back");
+    assert_eq!(f.receipt(&f.alice, &dm).await, (Some(second_at), None));
+    let bob = f.bob.user_id.to_string();
+    assert_eq!(
+        f.receipt_events(),
+        [(bob.clone(), first_at), (bob, second_at)],
+        "one event for each time the receipt moved"
+    );
+    assert_eq!(
+        f.unread_in(&f.bob, &dm).await.map(|u| u.0),
+        Some(2),
+        "a receipt marks nothing read"
+    );
+}
+
+/// Nothing that moves the read marker sends a receipt or moves one: `markAsRead`,
+/// `markAllAsRead`, `markAsUnread` and `chat.mark_as_read`.
+#[tokio::test]
+async fn marking_read_or_unread_leaves_the_read_receipt_alone() {
+    let f = setup().await;
+    let dm = f.create_dm(&f.alice, &f.bob).await;
+    let first = f.send(&f.alice, &dm, "first").await;
+    let first_at = f.sent_at(&f.bob, &dm, &first).await;
+
+    let mut expected = None;
+    for _ in 0..2 {
+        let events = f.receipt_events();
+        f.read_up_to(&f.bob, &dm, Utc::now()).await;
+        assert_eq!(f.receipt(&f.alice, &dm).await, (expected, None));
+
+        f.mark_unread(&f.bob, &dm, &first).await;
+        assert_eq!(f.receipt(&f.alice, &dm).await, (expected, None));
+
+        let workspace = json!({ "workspaceId": f.server_id });
+        exec_ok(&f.schema, f.bob.request(MARK_ALL_AS_READ, workspace)).await;
+        assert_eq!(f.unread_in(&f.bob, &dm).await, None);
+        assert_eq!(f.receipt(&f.alice, &dm).await, (expected, None));
+
+        f.mark_unread(&f.bob, &dm, &first).await;
+        let result = f
+            .execute(&f.bob, "chat.mark_as_read", json!({}), Some(&dm))
+            .await;
+        assert_eq!(result["status"], "SUCCESS", "{result}");
+        assert_eq!(f.unread_in(&f.bob, &dm).await, None);
+        assert_eq!(f.receipt(&f.alice, &dm).await, (expected, None));
+        assert_eq!(f.receipt_events(), events);
+
+        // The same again with a receipt at the first message and a newer one after it.
+        if expected.is_none() {
+            assert!(f.send_receipt(&f.bob, &dm, first_at).await);
+            f.send(&f.alice, &dm, "second").await;
+            expected = Some(first_at);
+        }
+    }
 }
 
 /// The caller's mute of #general as `mutedConversations` reports it: `None` when not muted,

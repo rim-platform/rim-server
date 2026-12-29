@@ -171,6 +171,7 @@ pub const ACCOUNT_MUTATIONS: &[&str] = &[
     "cancelAccountDeletion",
     "setMyDmSettings",
     "setMyWorkspaceDmSetting",
+    "setMyReadReceipts",
 ];
 
 /// The first account mutation the operation `operation_name` selects runs at its top level,

@@ -4,7 +4,8 @@ use mockall::automock;
 
 use crate::ServiceResult;
 use crate::read_state::dto::{
-    MarkAllAsReadCmd, MarkAsReadCmd, MarkAsUnreadCmd, UnreadCountDto, UnreadCountsQuery,
+    DirectReadReceiptDto, DirectReadReceiptQuery, MarkAllAsReadCmd, MarkAsReadCmd, MarkAsUnreadCmd,
+    SendReadReceiptCmd, UnreadCountDto, UnreadCountsQuery,
 };
 
 #[async_trait]
@@ -28,4 +29,26 @@ pub trait ReadStateService: Send + Sync {
         &self,
         query: UnreadCountsQuery,
     ) -> ServiceResult<Vec<UnreadCountDto>>;
+
+    /// Moves the actor's read receipt in a direct conversation forward to the newest top-level
+    /// message by the other member sent at or before `read_up_to`, and tells both members. The
+    /// receipt never moves back, and the read marker stays as it is.
+    ///
+    /// Returns whether the receipt moved. It does not while the actor has not accepted the
+    /// message request for the conversation, or while either member blocks the other. Whether the
+    /// actor wants to send receipts is the caller's to check.
+    ///
+    /// # Errors
+    /// The errors of a read of the conversation; `Validation` unless it is a direct one.
+    async fn send_read_receipt(&self, cmd: SendReadReceiptCmd) -> ServiceResult<bool>;
+
+    /// Both members' read receipts in a direct conversation, without any while it stays out of
+    /// the actor's list.
+    ///
+    /// # Errors
+    /// The errors of a read of the conversation; `Validation` unless it is a direct one.
+    async fn direct_read_receipt(
+        &self,
+        query: DirectReadReceiptQuery,
+    ) -> ServiceResult<DirectReadReceiptDto>;
 }

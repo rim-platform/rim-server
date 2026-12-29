@@ -10,7 +10,8 @@ use crate::ids::parse_uuid_id;
 use crate::pagination::PageDir;
 use crate::types::{
     ChannelCursorInput, ChannelListFilterInput, ChannelPage, Conversation,
-    ConversationMemberRemoval, ConversationPage, InboxCursorInput, MutedConversation, UnreadCount,
+    ConversationMemberRemoval, ConversationPage, DirectReadReceipt, InboxCursorInput,
+    MutedConversation, UnreadCount,
 };
 
 #[derive(Default)]
@@ -147,6 +148,34 @@ impl ReadStateQueries {
             .map_err(crate::errors::map_service_error)?;
 
         Ok(counts.into_iter().map(Into::into).collect())
+    }
+
+    /// Both members' read receipts in a direct conversation; both null while it stays out of the
+    /// viewer's list, as a message request they have not accepted or because they blocked the
+    /// other member. `VALIDATION` for a channel or group; other errors as for `conversation`. Listed in `serverInfo.capabilities` as `read_receipts`.
+    async fn direct_read_receipt(
+        &self,
+        ctx: &Context<'_>,
+        workspace_id: ID,
+        conversation_id: ID,
+    ) -> Result<DirectReadReceipt> {
+        let actor = require_actor(ctx)?;
+        let svc =
+            ctx.data::<std::sync::Arc<dyn rim_services::read_state::service::ReadStateService>>()?;
+        let workspace_id = parse_uuid_id::<rim_core::server::model::ServerId>(&workspace_id)?;
+        let conversation_id =
+            parse_uuid_id::<rim_core::conversation::model::ConversationId>(&conversation_id)?;
+
+        let receipt = svc
+            .direct_read_receipt(rim_services::read_state::dto::DirectReadReceiptQuery {
+                actor: Actor::new(actor),
+                workspace_id,
+                conversation_id,
+            })
+            .await
+            .map_err(crate::errors::map_service_error)?;
+
+        Ok(receipt.into())
     }
 }
 

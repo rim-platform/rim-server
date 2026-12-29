@@ -1,11 +1,18 @@
+use std::sync::Arc;
+
 use async_trait::async_trait;
 use chrono::{TimeDelta, Utc};
+use rim_core::conversation::model::{Conversation, ConversationId, ConversationType};
+use rim_core::relay::repository::RelayRepository;
+use rim_core::server::model::ServerId;
+use rim_core::user::model::UserId;
 use rim_infra_db::begin_transaction;
 use sea_orm::DatabaseConnection;
 
 use rim_services::events::{EventObserver, Observers, WorkspaceEvent};
 use rim_services::read_state::dto::{
-    MarkAllAsReadCmd, MarkAsReadCmd, MarkAsUnreadCmd, UnreadCountDto, UnreadCountsQuery,
+    DirectReadReceiptDto, DirectReadReceiptQuery, MarkAllAsReadCmd, MarkAsReadCmd, MarkAsUnreadCmd,
+    SendReadReceiptCmd, UnreadCountDto, UnreadCountsQuery,
 };
 use rim_services::read_state::service::ReadStateService;
 use rim_services::{ServiceError, ServiceResult};
@@ -23,6 +30,9 @@ pub struct DefaultReadStateService {
     /// When set, `mark_as_read` writes the read state and marks the conversation's
     /// notifications read in one transaction. `None` in unit tests.
     db: Option<DatabaseConnection>,
+    /// The request inbox and blocks: they hold back read receipts. `None` in unit tests that
+    /// are not about them; the composition root wires it.
+    relay_repo: Option<Arc<dyn RelayRepository>>,
 }
 
 impl DefaultReadStateService {
@@ -31,12 +41,79 @@ impl DefaultReadStateService {
             repos,
             observers,
             db: None,
+            relay_repo: None,
         }
     }
 
     pub fn with_db(mut self, db: DatabaseConnection) -> Self {
         self.db = Some(db);
         self
+    }
+
+    /// Hold back read receipts in a conversation its reader has not accepted, or where either
+    /// member blocks the other.
+    pub fn with_relay_repo(mut self, relay_repo: Arc<dyn RelayRepository>) -> Self {
+        self.relay_repo = Some(relay_repo);
+        self
+    }
+
+    /// The direct conversation `conversation_id`, for one of its members.
+    ///
+    /// # Errors
+    /// Those of [`ensure_conversation_member_access`]; `Validation` for a channel or group.
+    async fn ensure_direct_conversation(
+        &self,
+        actor: UserId,
+        workspace_id: ServerId,
+        conversation_id: ConversationId,
+    ) -> ServiceResult<Conversation> {
+        let conversation = ensure_conversation_member_access(
+            ConversationAccessRepos::from_arcs(
+                &self.repos.server_member_repo,
+                &self.repos.conversation_repo,
+                &self.repos.conversation_member_repo,
+            ),
+            actor,
+            workspace_id,
+            conversation_id,
+        )
+        .await?;
+        if conversation.conversation_type != ConversationType::Direct {
+            return Err(ServiceError::Validation(
+                "only a direct conversation has read receipts".to_string(),
+            ));
+        }
+        Ok(conversation)
+    }
+
+    /// Whether `conversation_id` stays out of `user_id`'s list
+    /// ([`RelayRepository::conversation_hidden`]); false without a relay repository.
+    async fn is_hidden(
+        &self,
+        user_id: UserId,
+        conversation_id: ConversationId,
+    ) -> ServiceResult<bool> {
+        match &self.relay_repo {
+            Some(relay_repo) => Ok(relay_repo
+                .conversation_hidden(user_id, conversation_id.into())
+                .await?),
+            None => Ok(false),
+        }
+    }
+
+    /// Whether the other member of the direct conversation blocked `user_id`
+    /// ([`RelayRepository::blocked_by_dm_partner`]); false without a relay repository.
+    async fn is_blocked_by_partner(
+        &self,
+        user_id: UserId,
+        conversation_id: ConversationId,
+    ) -> ServiceResult<bool> {
+        match &self.relay_repo {
+            Some(relay_repo) => Ok(relay_repo
+                .blocked_by_dm_partner(user_id, conversation_id.into())
+                .await?),
+            None => Ok(false),
+        }
     }
 }
 
@@ -232,13 +309,72 @@ impl ReadStateService for DefaultReadStateService {
             })
             .collect())
     }
+
+    async fn send_read_receipt(&self, cmd: SendReadReceiptCmd) -> ServiceResult<bool> {
+        let reader = cmd.actor.user_id;
+        let conversation = self
+            .ensure_direct_conversation(reader, cmd.workspace_id, cmd.conversation_id)
+            .await?;
+        // Only looked at: a receipt accepts no cleared request, unlike a post.
+        if self.is_hidden(reader, conversation.id).await?
+            || self.is_blocked_by_partner(reader, conversation.id).await?
+        {
+            return Ok(false);
+        }
+
+        // Listed before the receipt moves, so that a failure here leaves it to the next try.
+        let member_user_ids = self
+            .repos
+            .conversation_member_repo
+            .list_member_ids(conversation.id)
+            .await?;
+        let Some(read_up_to) = self
+            .repos
+            .read_state_repo
+            .advance_receipt(reader, conversation.id, cmd.read_up_to.min(Utc::now()))
+            .await?
+        else {
+            return Ok(false);
+        };
+
+        self.observers.emit(WorkspaceEvent::ReadReceiptAdvanced {
+            workspace_id: cmd.workspace_id,
+            conversation_id: conversation.id,
+            user_id: reader,
+            read_up_to,
+            member_user_ids,
+        });
+        Ok(true)
+    }
+
+    async fn direct_read_receipt(
+        &self,
+        query: DirectReadReceiptQuery,
+    ) -> ServiceResult<DirectReadReceiptDto> {
+        let actor = query.actor.user_id;
+        let conversation = self
+            .ensure_direct_conversation(actor, query.workspace_id, query.conversation_id)
+            .await?;
+        if self.is_hidden(actor, conversation.id).await? {
+            return Ok(DirectReadReceiptDto::default());
+        }
+        let mut answer = DirectReadReceiptDto::default();
+        for (user_id, read_up_to) in self.repos.read_state_repo.receipts(conversation.id).await? {
+            if user_id == actor {
+                answer.my_read_up_to = Some(read_up_to);
+            } else {
+                answer.peer_read_up_to = Some(read_up_to);
+            }
+        }
+        Ok(answer)
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use std::sync::{Arc, Mutex};
 
-    use chrono::Utc;
+    use chrono::{DateTime, TimeDelta, Utc};
     use rim_core::conversation::model::{
         Conversation, ConversationId, ConversationType, PostingPolicy,
     };
@@ -251,12 +387,16 @@ mod tests {
     use rim_core::message::repository::MockMessageRepository;
     use rim_core::message_thread::model::MessageThreadId;
     use rim_core::notification::repository::MockNotificationRepository;
+    use rim_core::relay::repository::MockRelayRepository;
     use rim_core::server::model::ServerId;
     use rim_core::server_member::model::{MemberStanding, ServerMemberRole};
     use rim_core::server_member::repository::MockServerMemberRepository;
     use rim_core::user::model::UserId;
     use rim_services::events::{Broadcaster, NoopBroadcaster, WorkspaceEvent};
-    use rim_services::read_state::dto::{MarkAllAsReadCmd, MarkAsUnreadCmd, UnreadCountsQuery};
+    use rim_services::read_state::dto::{
+        DirectReadReceiptDto, DirectReadReceiptQuery, MarkAllAsReadCmd, MarkAsUnreadCmd,
+        SendReadReceiptCmd, UnreadCountsQuery,
+    };
     use rim_services::read_state::service::ReadStateService;
     use rim_services::{Actor, ServiceError, ServiceResult};
 
@@ -549,6 +689,269 @@ mod tests {
             panic!("expected Validation, got {err:?}");
         };
         assert_eq!(message, "a thread reply cannot be marked unread");
+    }
+
+    /// What the read receipt calls find: the reader, the other member and their conversation.
+    struct ReceiptCase {
+        reader: UserId,
+        peer: UserId,
+        conversation: Conversation,
+        conversation_member: bool,
+        read_state_repo: MockConversationReadStateRepository,
+        relay_repo: Option<MockRelayRepository>,
+    }
+
+    impl ReceiptCase {
+        /// A direct conversation neither hidden from its reader nor blocked.
+        fn new() -> Self {
+            let mut conversation = UnreadCase::new().conversation;
+            conversation.conversation_type = ConversationType::Direct;
+            Self {
+                reader: UserId::new(),
+                peer: UserId::new(),
+                conversation,
+                conversation_member: true,
+                read_state_repo: MockConversationReadStateRepository::new(),
+                relay_repo: Some(relay(false, false)),
+            }
+        }
+
+        /// The service on this case's repositories, and the events it emits.
+        fn service(self) -> (DefaultReadStateService, Arc<RecordingBroadcaster>) {
+            let mut server_member_repo = MockServerMemberRepository::new();
+            server_member_repo
+                .expect_get_member_standing()
+                .returning(|_, _| {
+                    Ok(Some(MemberStanding {
+                        role: ServerMemberRole::Guest,
+                        timed_out_until: None,
+                    }))
+                });
+            let mut conversation_repo = MockConversationRepository::new();
+            let conversation = self.conversation;
+            conversation_repo.expect_get_by_id().returning(move |_| {
+                let conversation = conversation.clone();
+                Box::pin(async move { Ok(Some(conversation)) })
+            });
+            let mut conversation_member_repo = MockConversationMemberRepository::new();
+            let is_member = self.conversation_member;
+            conversation_member_repo
+                .expect_is_member()
+                .returning(move |_, _| Box::pin(async move { Ok(is_member) }));
+            let members = vec![self.reader, self.peer];
+            conversation_member_repo
+                .expect_list_member_ids()
+                .returning(move |_| {
+                    let members = members.clone();
+                    Box::pin(async move { Ok(members) })
+                });
+            let events = Arc::new(RecordingBroadcaster::default());
+            let mut service = DefaultReadStateService::new(
+                ReadStateRepos {
+                    read_state_repo: Arc::new(self.read_state_repo),
+                    conversation_repo: Arc::new(conversation_repo),
+                    server_member_repo: Arc::new(server_member_repo),
+                    conversation_member_repo: Arc::new(conversation_member_repo),
+                    notification_repo: Arc::new(MockNotificationRepository::new()),
+                    message_repo: Arc::new(MockMessageRepository::new()),
+                },
+                rim_services::events::Observers::new(Arc::clone(&events) as Arc<dyn Broadcaster>),
+            );
+            if let Some(relay_repo) = self.relay_repo {
+                service = service.with_relay_repo(Arc::new(relay_repo));
+            }
+            (service, events)
+        }
+
+        /// Run `send_read_receipt` for `read_up_to`, returning its result and the events it
+        /// emitted.
+        async fn send(
+            self,
+            read_up_to: DateTime<Utc>,
+        ) -> (ServiceResult<bool>, Vec<WorkspaceEvent>) {
+            let cmd = SendReadReceiptCmd {
+                actor: Actor::new(self.reader),
+                workspace_id: self.conversation.server_id,
+                conversation_id: self.conversation.id,
+                read_up_to,
+            };
+            let (service, events) = self.service();
+            let result = service.send_read_receipt(cmd).await;
+            let emitted = events.0.lock().expect("events").clone();
+            (result, emitted)
+        }
+
+        /// Run `direct_read_receipt`.
+        async fn read(self) -> ServiceResult<DirectReadReceiptDto> {
+            let query = DirectReadReceiptQuery {
+                actor: Actor::new(self.reader),
+                workspace_id: self.conversation.server_id,
+                conversation_id: self.conversation.id,
+            };
+            self.service().0.direct_read_receipt(query).await
+        }
+    }
+
+    /// A relay repository answering `conversation_hidden` and `blocked_by_dm_partner`, which
+    /// fails the test when a cleared request would be accepted.
+    fn relay(hidden: bool, blocked: bool) -> MockRelayRepository {
+        let mut relay = MockRelayRepository::new();
+        relay
+            .expect_conversation_hidden()
+            .returning(move |_, _| Box::pin(async move { Ok(hidden) }));
+        relay
+            .expect_blocked_by_dm_partner()
+            .returning(move |_, _| Box::pin(async move { Ok(blocked) }));
+        relay.expect_accept_cleared().never();
+        relay
+    }
+
+    #[tokio::test]
+    async fn a_read_receipt_advances_and_tells_both_members() {
+        for with_relay in [true, false] {
+            let mut case = ReceiptCase::new();
+            if !with_relay {
+                case.relay_repo = None;
+            }
+            let (reader, peer) = (case.reader, case.peer);
+            let (workspace, conversation) = (case.conversation.server_id, case.conversation.id);
+            let sent_at = Utc::now() - TimeDelta::minutes(5);
+            let asked = sent_at + TimeDelta::minutes(1);
+            case.read_state_repo
+                .expect_advance_receipt()
+                .withf(move |user, id, up_to| {
+                    *user == reader && *id == conversation && *up_to == asked
+                })
+                .times(1)
+                .returning(move |_, _, _| Box::pin(async move { Ok(Some(sent_at)) }));
+            let (result, events) = case.send(asked).await;
+            assert!(result.expect("sent"));
+            let [
+                WorkspaceEvent::ReadReceiptAdvanced {
+                    workspace_id,
+                    conversation_id,
+                    user_id,
+                    read_up_to,
+                    member_user_ids,
+                },
+            ] = events.as_slice()
+            else {
+                panic!("expected one ReadReceiptAdvanced, got {events:?}");
+            };
+            assert_eq!(
+                (*workspace_id, *conversation_id, *user_id),
+                (workspace, conversation, reader)
+            );
+            assert_eq!(*read_up_to, sent_at, "the stored time, not the asked one");
+            assert_eq!(member_user_ids, &[reader, peer]);
+        }
+    }
+
+    #[tokio::test]
+    async fn a_read_receipt_never_reaches_into_the_future() {
+        let mut case = ReceiptCase::new();
+        case.read_state_repo
+            .expect_advance_receipt()
+            .withf(|_, _, up_to| *up_to <= Utc::now())
+            .times(1)
+            .returning(|_, _, up_to| Box::pin(async move { Ok(Some(up_to)) }));
+        let (result, _) = case.send(Utc::now() + TimeDelta::days(1)).await;
+        assert!(result.expect("sent"));
+    }
+
+    #[tokio::test]
+    async fn a_read_receipt_that_does_not_advance_emits_nothing() {
+        let mut case = ReceiptCase::new();
+        case.read_state_repo
+            .expect_advance_receipt()
+            .times(1)
+            .returning(|_, _, _| Box::pin(async { Ok(None) }));
+        let (result, events) = case.send(Utc::now()).await;
+        assert!(!result.expect("nothing to do is not an error"));
+        assert!(events.is_empty(), "{events:?}");
+    }
+
+    #[tokio::test]
+    async fn a_hidden_or_blocked_conversation_stores_no_read_receipt_and_takes_nothing_back() {
+        for (hidden, blocked) in [(true, false), (false, true), (true, true)] {
+            let mut case = ReceiptCase::new();
+            case.relay_repo = Some(relay(hidden, blocked));
+            case.read_state_repo.expect_advance_receipt().never();
+            let (result, events) = case.send(Utc::now()).await;
+            assert!(!result.expect("held back"), "{hidden} {blocked}");
+            assert!(events.is_empty(), "{events:?}");
+        }
+    }
+
+    #[tokio::test]
+    async fn only_a_direct_conversation_has_read_receipts() {
+        for conversation_type in [ConversationType::Channel, ConversationType::Group] {
+            let case = || {
+                let mut case = ReceiptCase::new();
+                case.conversation.conversation_type = conversation_type;
+                case.read_state_repo.expect_advance_receipt().never();
+                case.read_state_repo.expect_receipts().never();
+                case
+            };
+            let (sent, events) = case().send(Utc::now()).await;
+            assert!(events.is_empty(), "{events:?}");
+            for err in [
+                sent.expect_err("refused"),
+                case().read().await.expect_err("refused"),
+            ] {
+                let ServiceError::Validation(message) = err else {
+                    panic!("expected Validation, got {err:?}");
+                };
+                assert_eq!(message, "only a direct conversation has read receipts");
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn read_receipts_are_refused_in_a_dm_of_others() {
+        let case = || {
+            let mut case = ReceiptCase::new();
+            case.conversation_member = false;
+            case.read_state_repo.expect_advance_receipt().never();
+            case.read_state_repo.expect_receipts().never();
+            case
+        };
+        let (sent, events) = case().send(Utc::now()).await;
+        assert!(events.is_empty(), "{events:?}");
+        assert!(matches!(sent, Err(ServiceError::PermissionDenied)));
+        assert!(matches!(
+            case().read().await,
+            Err(ServiceError::PermissionDenied)
+        ));
+    }
+
+    #[tokio::test]
+    async fn the_read_receipts_of_a_dm_name_the_peers_and_the_readers_own() {
+        let mut case = ReceiptCase::new();
+        let (reader, peer) = (case.reader, case.peer);
+        let mine = Utc::now();
+        let theirs = mine - TimeDelta::minutes(1);
+        case.read_state_repo
+            .expect_receipts()
+            .returning(move |_| Box::pin(async move { Ok(vec![(peer, theirs), (reader, mine)]) }));
+        assert_eq!(
+            case.read().await.expect("receipts"),
+            DirectReadReceiptDto {
+                peer_read_up_to: Some(theirs),
+                my_read_up_to: Some(mine),
+            }
+        );
+    }
+
+    #[tokio::test]
+    async fn a_hidden_conversation_shows_no_read_receipts() {
+        let mut case = ReceiptCase::new();
+        case.relay_repo = Some(relay(true, false));
+        case.read_state_repo.expect_receipts().never();
+        assert_eq!(
+            case.read().await.expect("receipts"),
+            DirectReadReceiptDto::default()
+        );
     }
 
     #[tokio::test]

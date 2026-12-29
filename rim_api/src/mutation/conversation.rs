@@ -340,6 +340,35 @@ impl ReadStateMutations {
 
         Ok(true)
     }
+
+    /// Tells the other member of a direct conversation that the viewer has read the messages sent
+    /// up to `readUpTo`. The receipt stops at the other member's newest top-level message in that
+    /// range and never moves back; the read marker stays as it is. Answers whether it moved: not
+    /// while the viewer has not accepted the message request, or while either member blocks the
+    /// other. The server does not check `MyDmSettings.readReceipts`, which is kept on the
+    /// viewer's own server: a client sends a receipt only when it is true. `VALIDATION` for a
+    /// channel or group. Listed in `serverInfo.capabilities` as `read_receipts`.
+    async fn send_read_receipt(
+        &self,
+        ctx: &Context<'_>,
+        input: SendReadReceiptInput,
+    ) -> Result<bool> {
+        let actor = require_actor(ctx)?;
+        let svc =
+            ctx.data::<std::sync::Arc<dyn rim_services::read_state::service::ReadStateService>>()?;
+        let workspace_id = parse_uuid_id::<rim_core::server::model::ServerId>(&input.workspace_id)?;
+        let conversation_id =
+            parse_uuid_id::<rim_core::conversation::model::ConversationId>(&input.conversation_id)?;
+
+        svc.send_read_receipt(rim_services::read_state::dto::SendReadReceiptCmd {
+            actor: Actor::new(actor),
+            workspace_id,
+            conversation_id,
+            read_up_to: input.read_up_to,
+        })
+        .await
+        .map_err(map_service_error)
+    }
 }
 
 #[derive(Default)]
@@ -456,6 +485,14 @@ pub struct MarkAsUnreadInput {
 #[derive(InputObject)]
 pub struct MarkAllAsReadInput {
     pub workspace_id: ID,
+}
+
+#[derive(InputObject)]
+pub struct SendReadReceiptInput {
+    pub workspace_id: ID,
+    pub conversation_id: ID,
+    /// `sentAt` of the newest message the viewer has read. A later time than now counts as now.
+    pub read_up_to: DateTime<Utc>,
 }
 
 #[derive(InputObject)]

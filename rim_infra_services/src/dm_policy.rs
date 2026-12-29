@@ -110,6 +110,7 @@ impl DmPolicyService for DefaultDmPolicyService {
 
     async fn my_dm_settings(&self, actor: Actor) -> ServiceResult<MyDmSettingsDto> {
         let outside = self.dm_policy_repo.outside(actor.user_id).await?;
+        let read_receipts = self.dm_policy_repo.read_receipts(actor.user_id).await?;
         let workspaces = self.dm_policy_repo.user_workspaces(actor.user_id).await?;
         let floor = closing_floor(&self.operator, &workspaces);
         Ok(MyDmSettingsDto {
@@ -128,6 +129,7 @@ impl DmPolicyService for DefaultDmPolicyService {
                 outside
             },
             outside_floor_from: floor,
+            read_receipts,
         })
     }
 
@@ -166,6 +168,13 @@ impl DmPolicyService for DefaultDmPolicyService {
             .await?;
         self.my_dm_settings(actor).await
     }
+
+    async fn set_my_read_receipts(&self, actor: Actor, on: bool) -> ServiceResult<MyDmSettingsDto> {
+        self.dm_policy_repo
+            .set_read_receipts(actor.user_id, on)
+            .await?;
+        self.my_dm_settings(actor).await
+    }
 }
 
 #[cfg(test)]
@@ -198,6 +207,8 @@ mod tests {
             let workspaces = workspaces.clone();
             Box::pin(async move { Ok(workspaces) })
         });
+        repo.expect_read_receipts()
+            .returning(|_| Box::pin(async { Ok(None) }));
         repo
     }
 
@@ -299,6 +310,34 @@ mod tests {
             settings.outside_floor_from,
             Some(DmFloorSourceDto::Operator)
         );
+    }
+
+    #[tokio::test]
+    async fn read_receipts_are_unanswered_until_set_and_then_shown_with_the_settings() {
+        let answers = Arc::new(std::sync::Mutex::new(None));
+        let mut repo = MockDmPolicyRepository::new();
+        repo.expect_outside()
+            .returning(|_| Box::pin(async { Ok(OutsideDm::None) }));
+        repo.expect_user_workspaces()
+            .returning(|_| Box::pin(async { Ok(Vec::new()) }));
+        let stored = Arc::clone(&answers);
+        repo.expect_read_receipts().returning(move |_| {
+            let answer = *stored.lock().expect("answer");
+            Box::pin(async move { Ok(answer) })
+        });
+        let stored = Arc::clone(&answers);
+        repo.expect_set_read_receipts().returning(move |_, on| {
+            *stored.lock().expect("answer") = Some(on);
+            Box::pin(async { Ok(()) })
+        });
+        let svc = service(repo, MockServerMemberRepository::new(), DmInbound::Requests);
+        let settings = svc.my_dm_settings(actor()).await.expect("settings");
+        assert_eq!(settings.read_receipts, None);
+        for on in [true, false] {
+            let settings = svc.set_my_read_receipts(actor(), on).await.expect("stored");
+            assert_eq!(settings.read_receipts, Some(on));
+            assert_eq!(settings.outside, OutsideDm::None);
+        }
     }
 
     #[tokio::test]

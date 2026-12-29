@@ -44,9 +44,10 @@ use support::mls::content;
 use support::nodes::{Node, databases_with, start};
 use support::relay::{
     ACK_WELCOMES, CLAIM, CREATE, EDIT_ENCRYPTED, HEADS, Item, MARK_READ, MARK_UNREAD, PUBLISH,
-    Person, RELAY_INFO, REQUESTS, RESET, SEND_ENCRYPTED, SUBMIT, WELCOMES, anonymous_direct_space,
-    device_key_id, drained, eventually, key_signup, keys, open_registration, password_key_login,
-    relays, sign_up, sign_up_with_card, statement, user_id, verify_item,
+    Person, READ_RECEIPT, RELAY_INFO, REQUESTS, RESET, SEND_ENCRYPTED, SEND_RECEIPT, SUBMIT,
+    WELCOMES, anonymous_direct_space, device_key_id, drained, eventually, key_signup, keys,
+    open_registration, password_key_login, relays, sign_up, sign_up_with_card, statement, user_id,
+    verify_item,
 };
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
@@ -1753,6 +1754,203 @@ async fn a_strangers_dm_with_a_member_of_the_home_lands_in_its_request_inbox() {
         (1, 1, 1),
         "an accepted conversation counts"
     );
+
+    a.stop().await;
+    b.stop().await;
+}
+
+/// `person`, on another server, sends an encrypted message to a conversation of `host`; returns
+/// its `sentAt`.
+async fn send_from_afar(person: &mut Person, host: &Node, direct: &str, conv: &str) -> Value {
+    let id = Uuid::now_v7();
+    let envelope = person
+        .mls
+        .encrypt(id, &content(id, 0, "hello", &[]), [7; 32], &[]);
+    person
+        .remote(
+            host,
+            "mutation($input: SendEncryptedMessageInput!) { sendEncryptedMessage(input: $input) { sentAt } }",
+            json!({ "input": { "serverId": direct, "conversationId": conv, "messageId": id, "envelope": envelope } }),
+        )
+        .await["sendEncryptedMessage"]["sentAt"]
+        .clone()
+}
+
+fn time(value: &Value) -> chrono::DateTime<chrono::Utc> {
+    value
+        .as_str()
+        .expect("time")
+        .parse()
+        .expect("RFC 3339 time")
+}
+
+/// Carol's home hosts her DM with Bob, who is on another server. Each one's receipt shows to the
+/// other, and reaches Bob through his relay on `e`, without a `seq`. Whether someone sends
+/// receipts is set at their own server.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn read_receipts_cross_relays_on_e() {
+    let (a, b) = relays().await;
+    let mut carol = sign_up(&a, "carol", 3).await;
+    let mut bob = sign_up(&b, "bob", 2).await;
+    let direct = carol.direct_space().await;
+    let conv = carol.start_dm(&bob, &b, true).await;
+    let request = bob.pending_request(&carol).await;
+    bob.ok(
+        "mutation($id: ID!) { acceptDmRequest(id: $id) { status } }",
+        json!({ "id": request["id"] }),
+    )
+    .await;
+    carol.create_group_with(&bob, &direct, &conv).await;
+    bob.item_of(&a, "MlsWelcomeAvailable", |_| true).await;
+    let welcomes = bob.remote(&a, WELCOMES, json!({})).await["myMlsWelcomes"].clone();
+    bob.mls
+        .join(welcomes[0]["message"].as_str().expect("welcome"));
+    let sent = send_from_afar(&mut bob, &a, &direct, &conv).await;
+    let of_conv = json!({ "workspaceId": direct, "conversationId": conv });
+    let receipt_input = |up_to: &Value| json!({ "input": { "workspaceId": direct, "conversationId": conv, "readUpTo": up_to } });
+
+    // Carol reads Bob's message.
+    let moved = carol.ok(SEND_RECEIPT, receipt_input(&sent)).await;
+    assert_eq!(moved["sendReadReceipt"], json!(true));
+    let carol_id = user_id(&a, &carol.principal()).await.to_string();
+    let receipt = bob
+        .item_of(&a, "ReadReceiptAdvanced", |i| {
+            i.event["user_id"] == json!(carol_id)
+        })
+        .await;
+    assert_eq!(receipt.stream, "e");
+    assert_eq!(receipt.seq, None);
+    assert_eq!(receipt.event["conversation_id"], json!(conv));
+    assert_eq!(time(&receipt.event["read_up_to"]), time(&sent));
+    assert_eq!(receipt.event.get("member_user_ids"), None);
+    let seen = bob.remote(&a, READ_RECEIPT, of_conv.clone()).await["directReadReceipt"].clone();
+    assert_eq!(time(&seen["peerReadUpTo"]), time(&sent));
+    assert_eq!(seen["myReadUpTo"], Value::Null);
+
+    // Bob reads Carol's, from his server; his other devices learn of it too.
+    carol.send_encrypted(&direct, &conv, "hi").await;
+    let now = json!(chrono::Utc::now().to_rfc3339());
+    let moved = bob.remote(&a, SEND_RECEIPT, receipt_input(&now)).await;
+    assert_eq!(moved["sendReadReceipt"], json!(true));
+    let own = bob
+        .item_of(&a, "ReadReceiptAdvanced", |i| {
+            i.event["user_id"] != json!(carol_id)
+        })
+        .await;
+    assert_eq!((own.stream.as_str(), own.seq), ("e", None));
+    let seen = carol.ok(READ_RECEIPT, of_conv).await["directReadReceipt"].clone();
+    assert_eq!(
+        time(&seen["peerReadUpTo"]),
+        time(&own.event["read_up_to"]),
+        "the event and the answer agree"
+    );
+    assert_eq!(time(&seen["myReadUpTo"]), time(&sent));
+
+    // Bob's answer is kept at his server, never at Carol's.
+    let set = "mutation { setMyReadReceipts(on: true) { readReceipts } }";
+    let body = serde_json::to_vec(&json!({ "query": set })).expect("json");
+    let (refused, _) = bob.forward(&a, "POST", "/api", body, None, None).await;
+    assert_eq!(error_code(&refused.body), "FORBIDDEN", "{}", refused.body);
+    assert_eq!(
+        bob.ok(set, json!({})).await["setMyReadReceipts"]["readReceipts"],
+        json!(true)
+    );
+
+    a.stop().await;
+    b.stop().await;
+}
+
+/// Bob, on another server, writes to Alice at her home. While his request is pending her receipt
+/// is held back, and holding it back does not accept the request.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_pending_request_sends_no_read_receipt() {
+    let (a, b) = relays().await;
+    let alice = sign_up(&a, "alice", 1).await;
+    let mut bob = sign_up(&b, "bob", 2).await;
+    let carol = sign_up(&a, "carol", 3).await;
+    // Carol's DM makes Bob a member of A's direct space.
+    carol.start_dm(&bob, &b, true).await;
+    let direct = alice.direct_space().await;
+    let conv = bob
+        .remote(
+            &a,
+            CREATE,
+            json!({ "input": {
+                "serverId": direct,
+                "encrypted": true,
+                "remoteMembers": [{ "principalId": alice.principal(), "relayUrls": [a.origin] }],
+            } }),
+        )
+        .await["createConversation"]["id"]
+        .as_str()
+        .expect("id")
+        .to_string();
+    let request = alice.pending_request(&bob).await;
+    assert_eq!(request["conversationId"], json!(conv));
+
+    let claimed = bob
+        .remote(
+            &a,
+            CLAIM,
+            json!({ "input": {
+                "serverId": direct,
+                "conversationId": conv,
+                "devices": [{ "principalId": alice.principal(), "deviceId": alice.device_id() }],
+            } }),
+        )
+        .await["claimMlsKeyPackages"]
+        .clone();
+    let alice_principal = alice.principal();
+    let (commit, welcome) = bob.mls.create_group(
+        conv.parse().expect("uuid"),
+        &[(
+            alice_principal.as_str(),
+            alice.device_id(),
+            claimed[0]["keyPackage"].as_str().expect("package"),
+        )],
+    );
+    bob.remote(
+        &a,
+        SUBMIT,
+        json!({ "input": {
+            "serverId": direct, "conversationId": conv, "incarnation": 1, "epoch": 0,
+            "cipherSuite": 0x004f, "commit": commit, "welcome": welcome,
+        } }),
+    )
+    .await;
+    bob.mls.merge_pending();
+    let sent = send_from_afar(&mut bob, &a, &direct, &conv).await;
+
+    let input =
+        json!({ "input": { "workspaceId": direct, "conversationId": conv, "readUpTo": sent } });
+    let of_conv = json!({ "workspaceId": direct, "conversationId": conv });
+    let held = alice.ok(SEND_RECEIPT, input.clone()).await;
+    assert_eq!(held["sendReadReceipt"], json!(false));
+    let nothing = json!({ "peerReadUpTo": null, "myReadUpTo": null });
+    assert_eq!(
+        alice.ok(READ_RECEIPT, of_conv.clone()).await["directReadReceipt"],
+        nothing
+    );
+    assert_eq!(
+        bob.remote(&a, READ_RECEIPT, of_conv.clone()).await["directReadReceipt"],
+        nothing
+    );
+    assert_eq!(
+        alice.pending_request(&bob).await["id"],
+        request["id"],
+        "the request is still undecided"
+    );
+
+    alice
+        .ok(
+            "mutation($id: ID!) { acceptDmRequest(id: $id) { status } }",
+            json!({ "id": request["id"] }),
+        )
+        .await;
+    let moved = alice.ok(SEND_RECEIPT, input).await;
+    assert_eq!(moved["sendReadReceipt"], json!(true));
+    let seen = bob.remote(&a, READ_RECEIPT, of_conv).await["directReadReceipt"].clone();
+    assert_eq!(time(&seen["peerReadUpTo"]), time(&sent));
 
     a.stop().await;
     b.stop().await;

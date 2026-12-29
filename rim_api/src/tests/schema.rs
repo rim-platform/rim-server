@@ -250,6 +250,7 @@ async fn server_info_lists_its_capabilities() {
         "command_initiator_ui",
         "command_relative_minutes",
         "projects",
+        "read_receipts",
     ] {
         assert!(
             capabilities.contains(&serde_json::json!(capability)),
@@ -440,7 +441,8 @@ fn dm_policy_sdl_matches_the_contract() {
         "setMyDmSettings(outside: DmOutside!): MyDmSettings!",
         "setMyWorkspaceDmSetting(workspaceId: ID!, members: DmMembers!): MyDmSettings!",
         "type MyDmSettings { outside: DmOutside! workspaces: [WorkspaceDmSetting!]! \
-         effectiveOutside: DmOutside! outsideFloorFrom: DmFloorSource }",
+         effectiveOutside: DmOutside! outsideFloorFrom: DmFloorSource readReceipts: Boolean }",
+        "setMyReadReceipts(on: Boolean!): MyDmSettings!",
         "type WorkspaceDmSetting { workspaceId: ID! members: DmMembers! memberDefault: DmMembers! }",
         "type DmFloorSource { kind: DmFloorSourceKind! workspaceId: ID workspaceName: String }",
         "type WorkspaceDmPolicy { workspaceId: ID! outsideFloor: DmOutsideFloor! \
@@ -449,6 +451,21 @@ fn dm_policy_sdl_matches_the_contract() {
         "enum DmMembers { DIRECT REQUESTS }",
         "enum DmOutside { REQUESTS NONE }",
         "enum DmFloorSourceKind { OPERATOR WORKSPACE }",
+    ] {
+        assert!(sdl.contains(expected), "the SDL lacks {expected}");
+    }
+}
+
+/// The read receipt roots and types, with their exact signatures; `markAsRead` keeps its input.
+#[test]
+fn read_receipt_sdl_matches_the_contract() {
+    let sdl = compact_sdl_without_descriptions(&test_sdl());
+    for expected in [
+        "directReadReceipt(workspaceId: ID!, conversationId: ID!): DirectReadReceipt!",
+        "sendReadReceipt(input: SendReadReceiptInput!): Boolean!",
+        "type DirectReadReceipt { peerReadUpTo: DateTime myReadUpTo: DateTime }",
+        "input SendReadReceiptInput { workspaceId: ID! conversationId: ID! readUpTo: DateTime! }",
+        "input MarkAsReadInput { workspaceId: ID! conversationId: ID! readAt: DateTime! }",
     ] {
         assert!(sdl.contains(expected), "the SDL lacks {expected}");
     }
@@ -573,7 +590,7 @@ fn workspace_invite_sdl_matches_the_contract() {
     for expected in [
         "userCommands: [UserCommand!]! workspaceInvites(serverId: ID!, dir: PageDir, cursor: \
          WorkspaceInviteCursorInput, limit: Int): WorkspaceInvitePage! publicJoinLink(",
-        "setMyWorkspaceDmSetting(workspaceId: ID!, members: DmMembers!): MyDmSettings! \
+        "setMyReadReceipts(on: Boolean!): MyDmSettings! \
          revokeInvite(inviteId: ID!): WorkspaceInvite! updatePublicJoinLink(",
         "type WorkspaceInvite { id: ID! serverId: ID! role: ServerMemberRoleGql! useCount: Int! \
          maxUses: Int! expiresAt: DateTime createdAt: DateTime! createdById: ID! revokedAt: \

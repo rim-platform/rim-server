@@ -72,7 +72,7 @@ pub use command_result::{
 };
 pub use conversation::{
     ChannelListFilterInput, Conversation, ConversationMemberRemoval, ConversationTypeEnum,
-    MutedConversation, PostingPolicyGql, UnreadCount,
+    DirectReadReceipt, MutedConversation, PostingPolicyGql, UnreadCount,
 };
 pub use custom_emoji::CustomEmoji;
 pub use device_link::{

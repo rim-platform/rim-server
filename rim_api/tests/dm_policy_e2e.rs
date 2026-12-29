@@ -1530,3 +1530,29 @@ async fn a_default_workspace_group_reaches_each_member_as_their_dm_settings_say(
 
     a.stop().await;
 }
+
+/// `myDmSettings.readReceipts` is null until the person answers, then keeps their answer, apart
+/// from their choice for DMs from outside.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn read_receipts_are_null_until_answered() {
+    let a = one_server(|_| {}).await;
+    let alice = sign_up(&a, "alice", 1).await;
+    let bob = sign_up(&a, "bob", 2).await;
+    let mine = "query { myDmSettings { outside readReceipts } }";
+    let set = "mutation($on: Boolean!) { setMyReadReceipts(on: $on) { outside readReceipts } }";
+
+    let unanswered = json!({ "outside": "REQUESTS", "readReceipts": null });
+    assert_eq!(alice.ok(mine, json!({})).await["myDmSettings"], unanswered);
+    alice.ok(&set_outside(), json!({ "o": "NONE" })).await;
+    for on in [true, false] {
+        let expected = json!({ "outside": "NONE", "readReceipts": on });
+        assert_eq!(
+            alice.ok(set, json!({ "on": on })).await["setMyReadReceipts"],
+            expected
+        );
+        assert_eq!(alice.ok(mine, json!({})).await["myDmSettings"], expected);
+    }
+    assert_eq!(bob.ok(mine, json!({})).await["myDmSettings"], unanswered);
+
+    a.stop().await;
+}

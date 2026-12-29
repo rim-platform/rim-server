@@ -89,7 +89,7 @@ members").
 Every event of a space with remote members becomes a signed host event (`host-event`) on a stream:
 `c:<conversationId>` for a conversation's events, `u:<principalId>` for one person's (their
 notifications, mentions, read states, Welcomes, DM invites, and for a guest the directory events
-about them), `w` for other space-wide events, `e` for typing and presence. Each stream's `seq`
+about them), `w` for other space-wide events, `e` for typing, presence and read receipts. Each stream's `seq`
 counts from 1 without gaps; `e` has none. The host appends one outbox row per relay that should
 get the event (for a workspace, the relays holding an active delegation of the person; for the
 direct space, the relays the person's newest card lists, else the relay that served their
@@ -181,7 +181,9 @@ started it (in any space here, for DMs and groups: "What a blocked person starte
 nothing into it either: the same mutations answer `FORBIDDEN` ("they do not take direct messages
 from you"), so nothing they write while blocked is stored here. This server enforces it for the
 conversations it hosts; a reply to a request for a conversation hosted elsewhere goes to that host
-through the forward path, which leaves it to the client. This needs server-to-server traffic to be
+through the forward path, which leaves it to the client. A read receipt is held back the same way
+(`sendReadReceipt` answers `false`), here by this server and, for a DM hosted elsewhere, by the
+reader's client. This needs server-to-server traffic to be
 on; with it off, conversations in the direct space are live at once.
 
 | Action | Effect |

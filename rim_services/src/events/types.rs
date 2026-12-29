@@ -281,6 +281,16 @@ pub enum WorkspaceEvent {
         conversation_id: ConversationId,
         user_id: UserId,
     },
+    /// `user_id` has read a direct conversation up to `read_up_to`. Reaches its two members.
+    ReadReceiptAdvanced {
+        workspace_id: ServerId,
+        conversation_id: ConversationId,
+        user_id: UserId,
+        read_up_to: chrono::DateTime<chrono::Utc>,
+        /// Server-side only (never serialized): the conversation's members.
+        #[serde(skip_serializing, default)]
+        member_user_ids: Vec<UserId>,
+    },
     PresenceChanged {
         workspace_id: ServerId,
         user_id: UserId,
@@ -558,6 +568,7 @@ impl WorkspaceEvent {
             | Self::MemberRemovedFromConversation { workspace_id, .. }
             | Self::ReadStateUpdated { workspace_id, .. }
             | Self::ReadMarkerRewound { workspace_id, .. }
+            | Self::ReadReceiptAdvanced { workspace_id, .. }
             | Self::PresenceChanged { workspace_id, .. }
             | Self::UserMentioned { workspace_id, .. }
             | Self::LinkPreviewReady { workspace_id, .. }
@@ -631,6 +642,9 @@ impl WorkspaceEvent {
             } => Some(member_user_ids),
             // Read state events are filtered by user_id in the subscription, not by member list.
             Self::ReadStateUpdated { .. } | Self::ReadMarkerRewound { .. } => None,
+            Self::ReadReceiptAdvanced {
+                member_user_ids, ..
+            } => Some(member_user_ids),
             // PresenceChanged is visible to all workspace members.
             Self::PresenceChanged { .. } => None,
             // UserMentioned is filtered per-user in the subscription.

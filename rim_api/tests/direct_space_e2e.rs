@@ -24,7 +24,8 @@ use uuid::Uuid;
 
 use support::nodes::{Node, databases_with, start};
 use support::relay::{
-    CREATE, Person, RESET, anonymous_direct_space, open_registration, sign_up, user_id,
+    CREATE, MARK_READ, Person, READ_RECEIPT, RESET, SEND_RECEIPT, anonymous_direct_space,
+    open_registration, sign_up, user_id,
 };
 
 /// A relay, a freshly signed-up account on it that has joined nothing, and the relay's direct
@@ -439,6 +440,96 @@ async fn a_dm_between_two_newcomers_makes_both_guests() {
     assert!(created["createConversation"]["id"].is_string());
     assert_eq!(n.role_of(&other).await.as_deref(), Some("guest"));
     n.joined_as_guest().await;
+}
+
+/// Both read receipt roots refuse someone outside the DM as `markAsRead` does, and a channel as
+/// `VALIDATION`.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn read_receipts_are_for_the_two_members_of_a_dm() {
+    let n = Newcomer::new().await;
+    let other = sign_up(&n.node, "other", 2).await;
+    let outsider = sign_up(&n.node, "outsider", 3).await;
+    let id_of = |v: &Value| v["id"].as_str().expect("id").to_string();
+    let dm = id_of(
+        &n.person
+            .ok(
+                CREATE,
+                json!({ "input": {
+                    "serverId": n.direct,
+                    "encrypted": true,
+                    "remoteMembers": [{ "principalId": other.principal(), "relayUrls": [n.node.origin] }],
+                } }),
+            )
+            .await["createConversation"],
+    );
+    let now = chrono::Utc::now().to_rfc3339();
+    let read = |workspace: &str, conversation: &str| json!({ "workspaceId": workspace, "conversationId": conversation });
+    let send = |workspace: &str, conversation: &str| {
+        json!({ "input": {
+            "workspaceId": workspace, "conversationId": conversation, "readUpTo": now,
+        } })
+    };
+
+    assert_eq!(
+        n.person.ok(READ_RECEIPT, read(&n.direct, &dm)).await["directReadReceipt"],
+        json!({ "peerReadUpTo": null, "myReadUpTo": null })
+    );
+    assert_eq!(
+        n.person.ok(SEND_RECEIPT, send(&n.direct, &dm)).await["sendReadReceipt"],
+        json!(false),
+        "no message to read"
+    );
+
+    for conversation in [dm.clone(), Uuid::now_v7().to_string()] {
+        let mark = json!({ "input": {
+            "workspaceId": n.direct, "conversationId": conversation, "readAt": now,
+        } });
+        let refusal = outsider.err(MARK_READ, mark).await;
+        assert_eq!(
+            outsider
+                .err(READ_RECEIPT, read(&n.direct, &conversation))
+                .await,
+            refusal
+        );
+        assert_eq!(
+            outsider
+                .err(SEND_RECEIPT, send(&n.direct, &conversation))
+                .await,
+            refusal
+        );
+    }
+
+    let workspace = id_of(
+        &n.person
+            .ok(
+                "mutation { createServer(input: { name: \"Acme\" }) { id } }",
+                json!({}),
+            )
+            .await["createServer"],
+    );
+    let channel = id_of(
+        &n.person
+            .ok(
+                CREATE,
+                json!({ "input": {
+                    "serverId": workspace, "isChannel": true, "title": "releases",
+                } }),
+            )
+            .await["createConversation"],
+    );
+    for (query, vars) in [
+        (READ_RECEIPT, read(&workspace, &channel)),
+        (SEND_RECEIPT, send(&workspace, &channel)),
+    ] {
+        let body = n.person.post(query, vars).await;
+        let error = &body["errors"][0];
+        assert_eq!(error["extensions"]["code"], "VALIDATION", "{body}");
+        assert_eq!(
+            error["message"], "only a direct conversation has read receipts",
+            "{body}"
+        );
+    }
+    n.node.stop().await;
 }
 
 /// The caller's own principal is neither a contact nor a DM partner; a group naming the caller

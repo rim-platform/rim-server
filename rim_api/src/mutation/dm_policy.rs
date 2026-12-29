@@ -72,4 +72,16 @@ impl DmPolicyMutations {
             .map_err(map_service_error)?
             .into())
     }
+
+    /// Set whether the caller sends and sees read receipts in direct conversations. Listed in
+    /// `serverInfo.capabilities` as `read_receipts`.
+    async fn set_my_read_receipts(&self, ctx: &Context<'_>, on: bool) -> Result<MyDmSettings> {
+        let actor = require_actor(ctx)?;
+        Ok(ctx
+            .data::<Arc<dyn DmPolicyService>>()?
+            .set_my_read_receipts(Actor::new(actor), on)
+            .await
+            .map_err(map_service_error)?
+            .into())
+    }
 }

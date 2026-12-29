@@ -11,7 +11,7 @@ or document that is the contract; where this page and a spec differ, the spec is
 |---|---|
 | DM and group messages | End-to-end encrypted with MLS. Servers store, order and deliver ciphertext and never read it. |
 | Channel messages | Plaintext on the server on purpose, private channels included. The server that hosts the workspace can read them. |
-| Metadata | Not hidden. Servers see members, devices, senders, times, sizes, mentions, reactions, pins and threads. |
+| Metadata | Not hidden. Servers see members, devices, senders, times, sizes, mentions, reactions, pins, threads and read receipts. |
 | Identities | A person is a key pair. Servers check and store what a person signs and cannot sign for them. |
 | Key material | Private keys stay on devices. A server holds only its own server key and franking keys, in files outside the database. |
 | Audit log | Who ran which command or moderation action, and the outcome. Owners and Moderators read their workspace's rows; everyone reads their own. |
@@ -109,6 +109,13 @@ AES-256-GCM under a secret per file; the server stores the blob and checks its S
   cannot add a third. A message shows its MLS sender, not the row's author. A device refuses
   replayed Welcomes and Commits that lie about membership, and remembers revocations
   ([desktop](../../rim-ui/docs/e2ee-desktop.md), [web](../../rim-ui/docs/e2ee-web.md)).
+- **Read receipts.** In a one-to-one DM the other person, both people's relays and the DM's host
+  learn how far someone has read, as the send time of the last message read. Encryption does not
+  hide it. The API names no time of reading, but whoever gets a receipt as it is sent sees when
+  that was. Nothing is sent until the person turns receipts on, and off hides both
+  directions: their client sends none and shows none. The hiding is a courtesy of the app, which
+  anyone can modify: someone with receipts off can still read the ones they are sent
+  ([messaging](messaging.md)).
 - **Franked reports.** Each message commits to its content with an HMAC under a key that travels
   inside the encrypted content, and the server adds a receipt under its franking key. A report
   reveals one message and its key to the workspace's moderators. The server checks the receipt
