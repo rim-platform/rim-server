@@ -241,78 +241,96 @@ project follows "Agents RIM starts" and these rules.
 
 ## Agent teams
 
-In a project, the person can make named **teams**, for example "Frontend", "DevOps" and
-"Security", and start a **lead** for each: a session whose agent may start **workers**, sessions of
-the agent programs the person added, and direct them. A lead can, for example, have one program
-change the code and another review the change. Every rule of "Agents RIM starts" and "Projects"
-applies to the lead and to each worker, except where this section says otherwise.
+In a project, the person can make named **teams**, for example "Frontend", "DevOps" and "Security",
+and start **leads** in each, for example one per feature: sessions whose agent may start
+**workers**, sessions of the agent programs the person added, and direct them. A lead can, for
+example, have one program change the code and another review the change. Every rule of "Agents RIM
+starts" and "Projects" applies to each lead and to each worker, except where this section says
+otherwise.
 
 ### Turning it on
 
 - Agent teams are off in every project. The person turns them on in the project's settings, and
   only in the desktop app.
 - With agent teams on, the person makes up to 10 teams in the project, each with a name unique in
-  the project. Each team has its own **allowance**: the programs its lead may start, the models of
-  each, and how many of its workers may run at once, from 1 to 5. The app MUST say there that
-  workers run as the person, with their own tools and permission settings, in folders RIM makes
-  for them, and that RIM does not sandbox them.
-- A team can also have **instructions** the person writes once: for its lead, which the app puts in
-  the lead's first prompt for the person to read, change and send; and for its workers, which the
-  app adds to every task and message the lead sends a worker. A team can name, for each program,
-  the model a worker starts with when the lead names none; it is within the allowance.
-- Turning agent teams off, or deleting the project, stops every team's lead and workers. Removing
-  a team stops its lead and workers and disconnects its lead's identities.
+  the project. Each team has its own **allowance**: the programs its leads may start, the models of
+  each, and how many workers each of its leads may have running at once, from 1 to 5. The app MUST
+  say there that workers run as the person, with their own tools and permission settings, in folders
+  RIM makes for them, and that RIM does not sandbox them.
+- A team can also have **instructions** the person writes once: for its leads, which the app puts in
+  each lead's first prompt for the person to read, change and send; and for its workers, which the
+  app adds to every task and message a lead sends a worker. A team can name, for each program, the
+  model a worker starts with when its lead names none; it is within the allowance.
+- Turning agent teams off, or deleting the project, stops every team's leads and workers. Removing a
+  team stops its leads and workers and disconnects its leads' identities.
 
 ### The lead
 
 - The person starts a lead with the app's own control. No command, macro, plugin, pipeline or
   agent starts one.
-- Each team runs at most one lead at a time; several teams of a project can run at once.
-- The lead reads RIM with an identity of its own: a paired identity of its program for leading that
-  team, apart from the program's other identities in the project ("What agents read in a
-  project"). It has the project's read grants, and only that identity gets the tools below.
+- A team can have any number of leads running at once, and several teams of a project can run at
+  once. RIM sets no limit on leads, since only the person starts one; before they start another, the
+  app SHOULD say how many agents already run in the project.
+- Each lead works in a git worktree of the project's folder, on a new branch named after its team
+  and what it leads, which the app makes next to the folder, as it does for a worker ("Workers"). A
+  project's folder that holds several repositories gives the lead a worktree of each, and a copy of
+  the same top-level files a worker gets; when it holds more than 20, the person picks at most 20. A
+  project whose folder neither is nor holds a git repository cannot start a lead.
+- A lead starts from each repository's last commit. When the project's folder has changes that are
+  not committed, the app MUST say before the start that the lead will not have them.
+- Each lead session reads RIM with an identity of its own: a paired identity made when the lead
+  starts, apart from every other lead's and from the program's other identities in the project
+  ("What agents read in a project"). It has the project's read grants, and only that identity gets
+  the tools below. The app disconnects it when the lead ends, however it ends, and at its next start
+  when it closed first.
+- An ended lead stays with the person's recent sessions, and the project's page lists it under its
+  team. Its worktree and branch stay. The person can reopen it, in the same worktree and with a new
+  identity, while other leads run; the workers it had do not come back. A lead whose worktree is
+  gone cannot be reopened.
 - The lead's tools let it list the programs and models the allowance permits; start a worker with a
   task; list its workers; read what a worker did; send a worker a message; wait for its workers; and
   stop a worker. With a report channel (below) it can also ask to post a report.
-- A lead reaches only its own team's workers. It never reaches another team's sessions or any other
-  session, the person's own included.
+- A lead reaches only the workers it started. It never reaches another lead, another lead's workers
+  or any other session, the person's own included.
+- The app tells a lead that it already works in a worktree of its own, on which branch, and that its
+  workers start from the last commit there.
 
 ### Workers
 
 - **Within the allowance, starting a worker does not ask.** A start that names another program or
-  model, or would run more of the team's workers at once than its allowance permits, waits for the
-  person. The confirmation shows the team, the program, the model, the branch and the whole task. It
-  covers that one start and expires after 60 seconds. The person's answer never changes the
-  allowance.
-- Each worker works in a git worktree of the project's folder, on a new branch named after its team
-  and its own name, which the app makes next to the folder, not inside it. RIM deletes a worker's
-  folder or branch only when the person cleans that worker up (below), never on its own.
+  model, or would run more of the lead's workers at once than the team's allowance permits, waits
+  for the person. The confirmation shows the team, the lead, the program, the model, the branch and
+  the whole task. It covers that one start and expires after 60 seconds. The person's answer never
+  changes the allowance.
+- Each worker works in a git worktree of its own, made from its lead's worktree, on a new branch
+  named after its team and its own name. The app makes it next to the project's folder, not inside
+  it. RIM deletes a worker's or a lead's folder or branch only when the person cleans it up (below),
+  never on its own.
 - A project's folder that is not itself in a git repository but holds repositories one level down,
   such as a folder with a server and a client repository, gives each worker a folder laid out like
-  it: a worktree of each repository the lead names when it starts the worker (at most 20), all of
-  them when it names none and the folder holds at most 20, each on the same new branch name, and a
-  copy of the plain files at the top of the project's folder that are not hidden, so the worker
-  reads the same instructions. A copy is the worker's own; changing it does not change the project's
-  file. A start that names repositories in a folder that is one repository, or one the folder does
-  not hold, is refused with a sentence that says why, as is a start that names none in a folder
-  holding more than 20. A project whose folder neither is nor holds a git repository cannot start
-  workers.
-- A worker starts from each repository's last commit. What the lead has not committed is not in
-  the worker's folder.
+  its lead's: a worktree of each repository the lead names when it starts the worker (at most 20),
+  all of them when it names none, each on the same new branch name, and a copy of the plain files at
+  the top of the lead's folder that are not hidden, so the worker reads the same instructions. A
+  copy is the worker's own; changing it does not change the lead's or the project's file. A start
+  that names repositories in a folder that is one repository, or one the lead's folder does not
+  hold, is refused with a sentence that says why.
+- A worker starts from the last commit on its lead's branch, in each repository. What the lead has
+  not committed is not in the worker's folder.
 - A start is pending while it waits for the person or for git, and a pending start counts against
-  the team's allowance as a running worker does, so starts made at the same time cannot together
-  run more workers than the allowance permits without asking. Stopping the team, its lead ending,
-  turning teams off, and removing the team or changing its settings cancel its pending starts: a
-  confirmation still open closes, and no worker starts. The lead is told the start was cancelled,
-  and where a worker folder already made was left; RIM does not delete it.
+  its lead's allowance as a running worker does, so starts made at the same time cannot together run
+  more workers than the allowance permits without asking. A lead ending cancels its own pending
+  starts. Stopping the team, turning teams off, and removing the team or changing its settings
+  cancel those of all its leads: a confirmation still open closes, and no worker starts. The lead is
+  told the start was cancelled, and where a worker folder already made was left; RIM does not delete
+  it.
 - Waiting for workers whose lead ended while the wait ran answers that they ended with their lead.
-- Workers are **throwaway**, like a coding agent's subagents. A worker is not kept with the
-  person's recent sessions and cannot be reopened. When its team's lead session ends, however it
-  ends, the app stops the team's workers and forgets them; until then the lead can still read what
-  an ended worker did. The worker's folder and branch stay, so its work is not lost.
+- Workers are **throwaway**, like a coding agent's subagents. A worker is not kept with the person's
+  recent sessions and cannot be reopened. When its lead's session ends, however it ends, the app
+  stops that lead's workers and forgets them, and no other lead's; until then the lead can still
+  read what an ended worker did. The worker's folder and branch stay, so its work is not lost.
 - **Past workers.** The app keeps, on the person's device and sealed like their recent sessions, a
   history of each project's ended workers: up to the 50 newest per project. An entry holds the
-  worker's name, team, program and model, when it ran and how it ended (done, stopped, failed,
+  worker's name, team, lead, program and model, when it ran and how it ended (done, stopped, failed,
   ended with its lead, or ended when the app closed), the lead's task, the worker's last result as
   the lead would read it (marked as the worker's own words), its branch, its folder, the
   repositories it had and the commit each started from. Never its transcript. A lead never reads
@@ -325,13 +343,17 @@ applies to the lead and to each worker, except where this section says otherwise
   branch is gone or the worker started on no branch), naming the branch checked, whether its
   folder has uncommitted changes, and how many files in it git ignores.
   Not the lines of the diff. The app opens the worker's folder in the file manager on request.
-- **Clean up** deletes an ended worker's folder (its worktree) and its branch, after a
-  confirmation that names both. When the folder has uncommitted changes or files git ignores
+- **Ended leads** are kept in the same way, up to the 50 newest per project apart from the workers:
+  an entry holds the lead's name, team, program and model, when it ran and how it ended, its branch,
+  its folder and where each repository started. The person sees the same changes of it and can clean
+  it up or forget it, also once it is no longer with their recent sessions and cannot be reopened.
+- **Clean up** deletes an ended worker's or an ended lead's folder (its worktree) and its branch,
+  after a confirmation that names both. When the folder has uncommitted changes or files git ignores
   (removing a worktree removes those too), or the branch has commits that are not merged, the
-  confirmation says so and does nothing until the person agrees to lose
-  them. The person may keep the branch and delete only the folder. The app acts only on a folder
-  that is a worker folder it made, and only on that worker's `rim/` branch; a running worker is
-  stopped first, never cleaned up.
+  confirmation says so and does nothing until the person agrees to lose them. The person may keep
+  the branch and delete only the folder. The app acts only on a folder that it made for a worker or
+  a lead, and only on that session's own `rim/` branch; a running worker or lead is stopped first,
+  never cleaned up.
 - A worker reads RIM with its program's identity in the project, as any session there does. It
   never gets the lead's tools, so a worker cannot start, reach or prompt another session.
 - The lead's task and messages become the worker's prompts, followed by the team's worker
@@ -357,23 +379,25 @@ applies to the lead and to each worker, except where this section says otherwise
 
 - The person can name one of the project's channels as a team's **report channel**; each team has
   its own or none. Without one, what the workers did stays in the app, on the person's device.
-- With one, the lead can ask to post a report there. It goes through the same confirmation as any
-  message an agent sends ("Sending"), so the person sees the whole text before their teammates do.
+- With one, each of its leads can ask to post a report there. It goes through the same confirmation
+  as any message an agent sends ("Sending"), so the person sees the whole text before their
+  teammates do.
 - The report channel needs reading turned on in the project, since sending needs a read grant.
 
 ### Stopping
 
 - The person can stop a lead, any worker, or a whole team at once.
-- Stopping the lead stops its workers too, as its end does. The person can stop a single worker and
-  let the lead go on.
-- When the account locks, every session stops, the lead and the workers with them.
+- Stopping a lead stops its own workers too, as its end does, and leaves the team's other leads and
+  their workers running. The person can stop a single worker and let its lead go on. Stopping the
+  team stops all its leads and workers.
+- When the account locks, every session stops, the leads and the workers with them.
 
 ### Where it is kept
 
-- The teams, their allowances and report channels, the leads' identities and which sessions were a
-  team's lead stay on the device, sealed with the account vault, like the rest of a
-  project's agent parts, and reach no server.
-- RIM keeps no transcript of the lead or of a worker.
+- The teams, their allowances and report channels, the leads' identities, and which sessions were a
+  team's leads with their worktrees and branches stay on the device, sealed with the account vault,
+  like the rest of a project's agent parts, and reach no server.
+- RIM keeps no transcript of a lead or of a worker.
 
 ### Why this is safe enough
 
