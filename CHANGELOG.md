@@ -31,6 +31,8 @@ tag `v<version>`, the version every crate in the workspace carries.
   read or unread sends one. Receipts are not encrypted, and they are held back while a message
   request is undecided or either person blocks the other. Listed in `serverInfo.capabilities` as
   `read_receipts` (`docs/messaging.md`, `docs/specs/server-to-server-v1.md`).
+- Keybinds can name two more app commands, `workspace.toggle_agent_session` and
+  `workspace.open_agent_sessions_menu`. No macro step can name them.
 
 ### Fixed
 
