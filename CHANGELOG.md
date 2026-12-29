@@ -34,6 +34,14 @@ tag `v<version>`, the version every crate in the workspace carries.
 - Keybinds can name two more app commands, `workspace.toggle_agent_session` and
   `workspace.open_agent_sessions_menu`. No macro step can name them.
 
+### Changed
+
+- `docs/specs/agent-data-flow-v1.md`, "Agent teams": a team can have several leads running at once,
+  for example one per feature. Each lead has its own git worktree and branch and an identity of its
+  own that ends with it, reaches only the workers it started, and stops only those when it ends.
+  Workers start from their lead's branch. The limit of 1 to 5 workers at once now counts for each
+  lead. An ended lead's folder and branch can be cleaned up as a worker's can.
+
 ### Fixed
 
 - Deleting an account also deletes its DM settings, which stayed behind with the emptied account.
