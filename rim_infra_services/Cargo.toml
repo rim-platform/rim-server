@@ -73,4 +73,4 @@ sea-orm = { version = "2.0.0-rc.20", features = ["runtime-tokio-rustls", "sqlx-p
 migration = { path = "../migration" }
 rim_infra_db = { path = "../rim_infra_db" }
 tracing-subscriber = { version = "0.3.20", features = ["env-filter"] }
-metrics-util = { version = "0.20.4", default-features = false, features = ["debugging"] }
+metrics-util = { version = "0.21.0", default-features = false, features = ["debugging"] }
