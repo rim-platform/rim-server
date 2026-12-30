@@ -3662,6 +3662,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "metrics"
+version = "0.25.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "eb1b882a87a42420c952fbb7173ff4fa5d380b51eb26c95bf77435811201db7a"
+dependencies = [
+ "portable-atomic",
+ "rapidhash",
+]
+
+[[package]]
 name = "metrics-exporter-prometheus"
 version = "0.18.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3670,7 +3680,7 @@ dependencies = [
  "base64 0.22.1",
  "evmap",
  "indexmap",
- "metrics",
+ "metrics 0.24.6",
  "metrics-util",
  "quanta",
  "thiserror",
@@ -3686,7 +3696,7 @@ dependencies = [
  "crossbeam-utils",
  "hashbrown 0.16.1",
  "indexmap",
- "metrics",
+ "metrics 0.24.6",
  "ordered-float 5.5.1",
  "quanta",
  "rand 0.9.5",
@@ -5092,7 +5102,7 @@ dependencies = [
  "futures-util",
  "hmac 0.13.0",
  "image",
- "metrics",
+ "metrics 0.25.1",
  "metrics-util",
  "migration",
  "openmls",
@@ -5211,7 +5221,7 @@ dependencies = [
  "hmac 0.13.0",
  "image",
  "lettre",
- "metrics",
+ "metrics 0.25.1",
  "metrics-util",
  "migration",
  "mockall",
@@ -5296,7 +5306,7 @@ dependencies = [
  "http 1.6.0",
  "image",
  "log",
- "metrics",
+ "metrics 0.25.1",
  "metrics-exporter-prometheus",
  "migration",
  "mime_guess",
