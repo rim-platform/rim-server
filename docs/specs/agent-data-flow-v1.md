@@ -322,7 +322,9 @@ otherwise.
   starts. Stopping the team, turning teams off, and removing the team or changing its settings
   cancel those of all its leads: a confirmation still open closes, and no worker starts. The lead is
   told the start was cancelled, and where a worker folder already made was left; RIM does not delete
-  it.
+  it. Stopping the team, or the person, cancels a lead's start in the same way. A folder that a
+  cancelled start of a lead or a worker leaves gets an entry with the ended leads or past workers
+  (below), so the person can see it and clean it up.
 - Waiting for workers whose lead ended while the wait ran answers that they ended with their lead.
 - Workers are **throwaway**, like a coding agent's subagents. A worker is not kept with the person's
   recent sessions and cannot be reopened. When its lead's session ends, however it ends, the app
