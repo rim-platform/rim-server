@@ -41,6 +41,10 @@ tag `v<version>`, the version every crate in the workspace carries.
   own that ends with it, reaches only the workers it started, and stops only those when it ends.
   Workers start from their lead's branch. The limit of 1 to 5 workers at once now counts for each
   lead. An ended lead's folder and branch can be cleaned up as a worker's can.
+- `docs/specs/agent-data-flow-v1.md`, "Agent teams": a person can start a lead, or write to one that
+  runs, from a channel's message box once they have addressed it to one of their teams or leads.
+  Nothing is posted and nobody is notified, and a message that was sent, received, edited or synced
+  never starts or prompts a lead.
 
 ### Fixed
 
