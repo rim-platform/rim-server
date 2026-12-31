@@ -29,7 +29,6 @@ mod tests {
     use rim_core::user::repository::MockUserRepository;
     use rim_services::audit::dto::{AuditLogEntryDto, AuditLogPage, ListAuditLogQuery};
     use rim_services::audit::service::AuditLogService;
-    use rim_services::default_workspace::MockDefaultWorkspaceService;
     use rim_services::events::{Broadcaster, Observers, WorkspaceEvent};
     use rim_services::limits::InstanceLimits;
     use rim_services::public_join_link::dto::{
@@ -420,7 +419,7 @@ mod tests {
 
     // ── Fixture ─────────────────────────────────────────────────────────
 
-    /// One workspace with an Owner, a Moderator and a Member, the server's default workspace,
+    /// One workspace with an Owner, a Moderator and a Member, another workspace of the Owner's,
     /// the direct space, and a clock the test moves.
     struct World {
         state: Shared,
@@ -428,7 +427,7 @@ mod tests {
         audit: Arc<RecordingAudit>,
         now: Arc<Mutex<DateTime<Utc>>>,
         workspace: ServerId,
-        default_workspace: ServerId,
+        other_workspace: ServerId,
         direct_space: ServerId,
         owner: Actor,
         moderator: Actor,
@@ -447,7 +446,7 @@ mod tests {
                 audit: Arc::default(),
                 now: Arc::new(Mutex::new(Utc::now())),
                 workspace: ServerId::new(),
-                default_workspace: ServerId::new(),
+                other_workspace: ServerId::new(),
                 direct_space: ServerId::new(),
                 owner: Actor::new(UserId::new()),
                 moderator: Actor::new(UserId::new()),
@@ -463,7 +462,7 @@ mod tests {
                 world.add(world.workspace, actor.user_id, role);
             }
             world.add(
-                world.default_workspace,
+                world.other_workspace,
                 world.owner.user_id,
                 ServerMemberRole::Owner,
             );
@@ -491,7 +490,7 @@ mod tests {
         fn service(&self) -> DefaultPublicJoinLinkService {
             let names = HashMap::from([
                 (self.workspace, "Lobby".to_string()),
-                (self.default_workspace, "Town square".to_string()),
+                (self.other_workspace, "Town square".to_string()),
             ]);
             let mut server_repo = MockServerRepository::new();
             server_repo.expect_get_by_id().returning(move |id| {
@@ -531,11 +530,6 @@ mod tests {
                     None,
                 )))
             });
-            let default_workspace = self.default_workspace;
-            let mut default_workspace_service = MockDefaultWorkspaceService::new();
-            default_workspace_service
-                .expect_current()
-                .returning(move || Box::pin(async move { Ok(Some(default_workspace)) }));
             let now = Arc::clone(&self.now);
             DefaultPublicJoinLinkService::new(
                 PublicJoinLinkRepos {
@@ -553,7 +547,6 @@ mod tests {
             )
             .with_audit_log_service(Arc::clone(&self.audit) as Arc<dyn AuditLogService>)
             .with_direct_space(Some(self.direct_space))
-            .with_default_workspace(Arc::new(default_workspace_service))
             .with_limits(self.limits)
             .with_clock(Clock::from_fn(move || *now.lock().expect("clock")))
         }
@@ -642,19 +635,18 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn the_direct_space_and_the_default_workspace_have_no_link() {
+    async fn the_direct_space_has_no_link() {
         let world = World::new();
         let svc = world.service();
-        for server_id in [world.direct_space, world.default_workspace] {
-            assert!(matches!(
-                svc.public_join_link(world.owner, server_id).await,
-                Err(ServiceError::Validation(_))
-            ));
-            assert!(matches!(
-                svc.reissue_public_join_link(world.owner, server_id).await,
-                Err(ServiceError::Validation(_))
-            ));
-        }
+        assert!(matches!(
+            svc.public_join_link(world.owner, world.direct_space).await,
+            Err(ServiceError::Validation(_))
+        ));
+        assert!(matches!(
+            svc.reissue_public_join_link(world.owner, world.direct_space)
+                .await,
+            Err(ServiceError::Validation(_))
+        ));
     }
 
     #[tokio::test]
@@ -1385,7 +1377,7 @@ mod tests {
             Err(ServiceError::PermissionDenied)
         ));
         assert!(matches!(
-            svc.accept_join_request(world.moderator, world.default_workspace, request.id)
+            svc.accept_join_request(world.moderator, world.other_workspace, request.id)
                 .await,
             Err(ServiceError::PermissionDenied | ServiceError::NotFound)
         ));

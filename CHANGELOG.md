@@ -38,6 +38,10 @@ tag `v<version>`, the version every crate in the workspace carries.
 
 ### Changed
 
+- The server's default workspace can have a public link, so people whose account is on another
+  server can join it. It is off until the workspace's Owner turns it on (`updatePublicJoinLink`).
+  They can also leave the default workspace with `leaveWorkspace`; accounts of the server still
+  cannot (`docs/messaging.md`, `docs/api.md`).
 - `docs/specs/agent-data-flow-v1.md`, "Agent teams": a team can have several leads running at once,
   for example one per feature. Each lead has its own git worktree and branch and an identity of its
   own that ends with it, reaches only the workers it started, and stops only those when it ends.

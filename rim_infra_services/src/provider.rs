@@ -581,7 +581,6 @@ impl DefaultAppServiceProvider {
             .with_database(db.clone())
             .with_audit_log_service(Arc::clone(&audit_log_service))
             .with_direct_space(federation.direct_space_id)
-            .with_default_workspace(Arc::clone(&default_workspace_service))
             .with_limits(limits),
         );
 

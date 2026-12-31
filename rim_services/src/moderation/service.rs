@@ -39,8 +39,8 @@ pub trait ModerationService: Send + Sync {
     /// is announced. Audited as `workspace.leave` (initiator `workspace`).
     ///
     /// # Errors
-    /// `PermissionDenied` for a non-member; `Validation` for the direct space, the Owner and the
-    /// server's default workspace.
+    /// `PermissionDenied` for a non-member; `Validation` for the direct space, the Owner and, in
+    /// the server's default workspace, an account of this server.
     async fn leave(&self, cmd: LeaveWorkspaceCmd) -> ServiceResult<()>;
 
     async fn ban(&self, cmd: BanMemberCmd) -> ServiceResult<ServerBanDto>;

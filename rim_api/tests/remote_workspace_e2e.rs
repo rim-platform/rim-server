@@ -2032,6 +2032,69 @@ async fn a_remote_person_joins_directly_through_a_public_link_the_owner_controls
     r.stop().await;
 }
 
+/// A person of another server joins the host's default workspace through its public link and
+/// leaves it again; an account of the host stays.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_remote_person_joins_the_default_workspace_through_its_link_and_leaves() {
+    let (h, r) = databases_with(RESET).await;
+    let ctx = support::TestCtx::new().await;
+    let everyone = ctx.create_server("Everyone").await;
+    ctx.conn.close_by_ref().await.expect("close");
+    let ws = everyone.id.to_string();
+    let h = start(&h, |config| {
+        open_registration(config);
+        config.default_workspace = Some(ws.clone());
+    })
+    .await;
+    let r = start(&r, open_registration).await;
+    let hannah = sign_up(&h, "hannah", 1).await;
+    let hugo = sign_up(&h, "hugo", 3).await;
+    let mut rita = sign_up(&r, "rita", 2).await;
+    let hannah_id = user_id(&h, &hannah.principal()).await;
+    h.db.execute_raw(Statement::from_sql_and_values(
+        DbBackend::Postgres,
+        "UPDATE server_member SET member_role = 'owner' WHERE server_id = $1 AND user_id = $2",
+        [Uuid::from(everyone.id).into(), Uuid::from(hannah_id).into()],
+    ))
+    .await
+    .expect("make hannah the owner");
+
+    let token = hannah
+        .ok(
+            LINK_UPDATE,
+            json!({ "input": { "serverId": ws, "enabled": true } }),
+        )
+        .await["link"]["token"]
+        .as_str()
+        .expect("token")
+        .to_string();
+    let joined = rita.join_by_link(&h, &r, &token, None).await;
+    assert!(joined.get("errors").is_none(), "join: {joined}");
+    let joined = &joined["data"]["joinRemoteWorkspace"];
+    assert_eq!(joined["outcome"], "JOINED");
+    assert_eq!(joined["workspaceId"], json!(ws));
+    assert_eq!(active_delegations(&h, &rita.principal()).await, 1);
+
+    assert_eq!(
+        hugo.err(LEAVE_WORKSPACE, json!({ "s": ws })).await,
+        "VALIDATION"
+    );
+    let left = rita.remote(&h, LEAVE_WORKSPACE, json!({ "s": ws })).await;
+    assert_eq!(left["leaveWorkspace"], json!(true));
+    eventually("the leaver's delegations ended", || async {
+        (active_delegations(&h, &rita.principal()).await == 0).then_some(())
+    })
+    .await;
+    let again = rita.join_by_link(&h, &r, &token, None).await;
+    assert_eq!(
+        again["data"]["joinRemoteWorkspace"]["outcome"], "JOINED",
+        "the link brings them back: {again}"
+    );
+
+    h.stop().await;
+    r.stop().await;
+}
+
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn a_blocked_relay_cannot_join_through_a_public_link() {
     let (h, r) = nodes().await;

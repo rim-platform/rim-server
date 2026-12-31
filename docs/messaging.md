@@ -337,11 +337,12 @@ link, `rim_inv_` a workspace invite, `rim_iinv_` an instance invite) and lets se
 recognise a link. It adds no guessable structure to the random part. Lookups go by the SHA-256
 of the whole string; a copy of the token is sealed under the server's link key (`RIM_LINK_KEY_FILE`, default
 `<RIM_DATA_DIR>/link-key.json`), so the Owner can read the link again and a database dump alone
-yields no working link. Neither the direct space nor the server's default workspace has a link:
-everyone joins the default workspace anyway.
+yields no working link. The direct space has no link. The server's default workspace can have
+one: every account of the server is in it already, so there the link is for people from other
+servers.
 
 **The Owner's settings** (only the Owner; `FORBIDDEN` for everyone else, Moderators included;
-`VALIDATION` for the direct space and the server's default workspace):
+`VALIDATION` for the direct space):
 
 - `publicJoinLink(serverId)`: `enabled` (off by default), `mode` (`DIRECT` or `REQUESTS`), `role`
   (`MEMBER`, the default, or `GUEST`), `allowRemote` (whether accounts of other servers may join
@@ -470,8 +471,8 @@ longer a member may be targeted by the Owner or any Moderator (a ban, deleting t
 - `kickMember`: removes the member from the workspace and from every conversation of it, deletes
   their macros and pipelines there, emits `MemberLeft`. They can re-join with a new invite.
 - `leaveWorkspace`: a member's own way out, removed as by a kick (`MemberLeft` cause `left`);
-  not for the Owner, the direct space or the default workspace (`docs/api.md`, "Leaving or
-  renaming a workspace").
+  not for the Owner or the direct space, nor, in the default workspace, for an account of this
+  server (`docs/api.md`, "Leaving or renaming a workspace").
 - `banMember(reason, expiresAt)`: records a ban (`server_ban`), then removes the member like a
   kick. A user who is not a member can be banned pre-emptively. While a ban is active (no
   `expiresAt`, or `expiresAt` in the future) accepting an invite, joining by invite and being
