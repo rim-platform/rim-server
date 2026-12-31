@@ -257,12 +257,15 @@ otherwise.
   each, and how many workers each of its leads may have running at once, from 1 to 5. The app MUST
   say there that workers run as the person, with their own tools and permission settings, in folders
   RIM makes for them, and that RIM does not sandbox them.
-- A team can also have **instructions** the person writes once: for its leads, which the app puts in
-  each lead's first prompt for the person to read, change and send; and for its workers, which the
-  app adds to every task and message a lead sends a worker. A start from the message box MAY show
-  the lead instructions folded, when it says that they are sent and lets the person open and change
-  them there. A team can name, for each program, the model a worker starts with when its lead names
-  none; it is within the allowance.
+- A team can also have **instructions** the person writes once: for its leads, which the app adds
+  after what the person writes in each lead's first prompt; and for its workers, which the app adds
+  to every task and message a lead sends a worker. Where the person writes a lead's first prompt,
+  the app MUST say that the instructions go with it, and let the person open them and change them
+  for that lead. It MUST NOT send a lead its instructions without a prompt of the person's, and the
+  lead's session shows them apart from the person's words, as added by RIM. A prompt that is a
+  command of the agent program goes alone; the instructions then go with the next one. A team can
+  name, for each program, the model a worker starts with when its lead names none; it is within the
+  allowance.
 - Turning agent teams off, or deleting the project, stops every team's leads and workers. Removing a
   team stops its leads and workers and disconnects its leads' identities.
 

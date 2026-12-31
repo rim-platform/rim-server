@@ -21,6 +21,13 @@ tag `v<version>`, the version every crate in the workspace carries.
 
 ## [Unreleased]
 
+### Changed
+
+- `docs/specs/agent-data-flow-v1.md`, "Agent teams": a team's instructions for its leads are added
+  after what the person writes in a lead's first prompt, instead of being put there for the person
+  to send. The app says that they go with it, lets the person change them for that lead, never sends
+  them on their own, and shows them in the session as added by RIM.
+
 ## [0.0.17] - 2026-12-31
 
 ### Added
