@@ -156,9 +156,11 @@ The person can also start the connection inside the desktop app.
 - Turning it off, for one channel or for all, applies to the next call. So does taking the channel out
   of what the agent can read.
 - The app answers the server's challenge itself, so the server and its audit log cannot tell such a
-  message from one the person confirmed. The record on the person's device MUST tell them apart, and a
-  session RIM started shows each such message where it was sent, with a way to open it and to have RIM
-  ask again in that channel.
+  message from one the person confirmed. The record on the person's device MUST tell them apart.
+- The app MUST tell the person of each such message, with a way to open it and to have RIM ask again:
+  in the session that sent it, or in a notice when no session of RIM's did or it cannot tell which.
+- Turning reading off turns posting without asking off too, and a channel that leaves what the agent
+  can read leaves the chosen channels, so neither comes back on its own.
 - The message carries the same mark as any an agent posted. A client MUST NOT word the mark as the
   person's approval of that message.
 - It is kept on this device, sealed with the account vault, and is not synced.
