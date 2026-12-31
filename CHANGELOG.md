@@ -50,6 +50,12 @@ tag `v<version>`, the version every crate in the workspace carries.
 
 - Deleting an account also deletes its DM settings, which stayed behind with the emptied account.
 
+### Security
+
+- `actix-http` 3.24.0 fixes GHSA-5278-v7c3-446q: a client that pipelined HTTP/1 requests with empty
+  responses and never read them could grow the server's memory without limit. A server reached
+  directly, without a reverse proxy in front, is the most exposed.
+
 ## [0.0.16] - 2026-12-26
 
 ### Added
