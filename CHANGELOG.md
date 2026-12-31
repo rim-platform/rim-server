@@ -57,6 +57,13 @@ tag `v<version>`, the version every crate in the workspace carries.
   after what the person writes in a lead's first prompt, instead of being put there for the person
   to send. The app says that they go with it, lets the person change them for that lead, never sends
   them on their own, and shows them in the session as added by RIM.
+- `docs/specs/agent-data-flow-v1.md`, "Posting without asking": a person can let an agent post in
+  channels they choose, or in every channel it can read, without a confirmation for each message.
+  It is off until they turn it on, for a project's agents or for one agent, and only they can. The
+  app still asks for `@channel` and `@here`, and once an agent has posted 10 messages in 10 minutes.
+  A team's workers always ask, and each now has an identity of its own. A client no longer words the
+  mark of `Message.postedVia` as the person's approval. `docs/vision.md` names the exception under
+  "Working with agents".
 
 ### Fixed
 
