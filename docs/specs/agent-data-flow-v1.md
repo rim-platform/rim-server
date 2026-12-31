@@ -259,8 +259,10 @@ otherwise.
   RIM makes for them, and that RIM does not sandbox them.
 - A team can also have **instructions** the person writes once: for its leads, which the app puts in
   each lead's first prompt for the person to read, change and send; and for its workers, which the
-  app adds to every task and message a lead sends a worker. A team can name, for each program, the
-  model a worker starts with when its lead names none; it is within the allowance.
+  app adds to every task and message a lead sends a worker. A start from the message box MAY show
+  the lead instructions folded, when it says that they are sent and lets the person open and change
+  them there. A team can name, for each program, the model a worker starts with when its lead names
+  none; it is within the allowance.
 - Turning agent teams off, or deleting the project, stops every team's leads and workers. Removing a
   team stops its leads and workers and disconnects its leads' identities.
 
@@ -268,6 +270,23 @@ otherwise.
 
 - The person starts a lead with the app's own control. No command, macro, plugin, pipeline or
   agent starts one.
+- The message box of a channel is such a control once the person has **addressed** it to a team, by
+  picking the team from the list of names or with `/lead`, neither of which starts anything by
+  itself. The person can address it to a lead of theirs that runs in the same way, to send it a
+  prompt. While the box is addressed:
+  - The app MUST show the team or lead the text goes to, the team's project, and that nothing is
+    posted in the channel. For a new lead it also shows what the start dialog would.
+  - The app MUST NOT post the text, also when the start fails, and it keeps the address with an
+    unsent draft, so the text never returns as a message to the channel.
+  - The lead gets what the person wrote and, when it may read the channel, a link to it or to the
+    thread's first message. The app does not add the text of other people's messages.
+- A message that was sent, received, edited or synced never starts or prompts a lead, whatever names
+  it holds.
+- The app offers teams and leads only to the person they belong to. Addressing the box mentions and
+  notifies nobody, also when a member has the same name; the app then shows both and picks neither.
+  A text that begins with `@` and a team's name, which the person did not pick, MUST NOT be posted
+  until the person has chosen to post it.
+- Leads are not offered in direct messages, groups or encrypted conversations.
 - A team can have any number of leads running at once, and several teams of a project can run at
   once. RIM sets no limit on leads, since only the person starts one; before they start another, the
   app SHOULD say how many agents already run in the project.
