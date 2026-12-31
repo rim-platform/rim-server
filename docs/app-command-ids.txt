@@ -4,6 +4,7 @@ agents.approve_request
 agents.ask_about_conversation
 agents.ask_about_message
 agents.brief_project
+agents.cancel_turn
 agents.choose_plugin_commands
 agents.choose_reads
 agents.clear_record

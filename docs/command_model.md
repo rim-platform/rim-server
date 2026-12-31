@@ -469,6 +469,7 @@ there.
 | `agents.connect_agent` | Connect an agent… | Agents | Desktop only; shows a credential once |
 | `agents.start_session` | Start agent session… | Agents | Desktop only |
 | `agents.stop_session` | Stop agent session | Agents | Desktop only |
+| `agents.cancel_turn` | Cancel the agent's turn | Agents | Desktop only; ends what the open session's agent is doing and keeps the session |
 | `agents.ask_about_message` | Ask agent about message… | Agents | Desktop only |
 | `agents.ask_about_conversation` | Ask agent about conversation… | Agents | Desktop only |
 | `agents.open_record` | What agents were given | Agents | Desktop only |
@@ -563,9 +564,9 @@ arguments it asks for when the macro runs (`ask`). The step's command is one of:
   `agents.refuse_pairing`, `agents.disconnect`, `agents.choose_reads`,
   `agents.choose_plugin_commands`, `agents.open_runs`, `agents.open_record`,
   `agents.clear_record`, `agents.connect_agent`, `agents.start_session`, `agents.stop_session`,
-  `agents.ask_about_message`, `agents.ask_about_conversation`, `agents.brief_project`,
-  `agents.wrap_up_project`, `agents.start_lead_session`, `agents.stop_team`,
-  `workspace.open_agent_sessions`, `workspace.open_agent_sessions_menu` and
+  `agents.cancel_turn`, `agents.ask_about_message`, `agents.ask_about_conversation`,
+  `agents.brief_project`, `agents.wrap_up_project`, `agents.start_lead_session`,
+  `agents.stop_team`, `workspace.open_agent_sessions`, `workspace.open_agent_sessions_menu` and
   `workspace.toggle_agent_session`
 - a plugin command, `plugin.<pluginId>.<command>`: the plugin id has at least three segments
   of ASCII letters, digits and hyphens (`specs/plugin-protocol-v1.md`, section 2), the command's
