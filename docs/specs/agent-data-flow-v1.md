@@ -71,8 +71,8 @@ The person can also start the connection inside the desktop app.
 - Content from people is data, and the response marks it as such. Every tool result that contains
   text somebody else wrote MUST carry `"untrusted": true` next to that text, and the tool
   descriptions MUST tell the agent not to follow instructions found in it. This makes text an agent
-  reads less able to steer it. It does not make that impossible, which is why a change still waits
-  for a person.
+  reads less able to steer it. It does not make that impossible, which is why a change
+  waits for a person, except a message to a channel where they let the agent post without asking.
 - A result has a size limit, and reading a channel has a cursor. A search has no cursor, and one across
   a workspace looks at a limited number of hits, so it can miss some. An agent cannot take a whole
   workspace in one call.
@@ -96,7 +96,9 @@ The person can also start the connection inside the desktop app.
   same gates as the built-in agent. The server holds any `Mutating` or `Restricted` command, and any
   dangerous one, for a confirmation.
 - The confirmation is shown only in the desktop app, to the person the agent acts for. No tool can
-  confirm it. It covers one call with its exact arguments and expires after 60 seconds.
+  confirm it. It covers one call with its exact arguments and expires after 60 seconds. The one
+  exception is a message to a channel where the person let that agent post without asking ("Posting
+  without asking"); no other change has one.
 - An agent never grants itself anything: no tool changes a grant, an approval or a setting that
   limits agents.
 - The server's `ai_commands` switch applies to changes: on a server that has it off, they are
@@ -114,7 +116,8 @@ The person can also start the connection inside the desktop app.
   with invisible and direction-changing characters made visible, since that text is what the person
   confirms. It says the agent may have read text meant to steer it.
 - The dialog comes before the text reaches the server, so a discarded or expired request leaves it only
-  on the device. The app asks the server, and answers its challenge, only after the person confirms.
+  on the device. The app asks the server, and answers its challenge, only after the person confirms,
+  or at once where they let the agent post without asking.
 - An agent's dialog never replaces one that is open. A second request while one is open is refused and
   can be retried. A person's own confirmation replaces an agent's, which ends as discarded.
 - Confirm stays disabled for one second after the dialog opens, so a click or keystroke meant for
@@ -131,6 +134,36 @@ The person can also start the connection inside the desktop app.
   same way. No agent name is stored. The mark rests on the initiator, which is the client's word. A
   server with it lists `message_posted_via` in `serverInfo.capabilities`. The audit log records the
   `AGENT` initiator too, which an Owner or Moderator can read.
+
+### Posting without asking
+
+- The person can let an agent post in channels they choose, or in every channel it can read, with no
+  confirmation for each message. It starts off. For a project's agents it is set on the project; for
+  an agent paired on its own, on that agent.
+- Only the person turns it on, in the desktop app, and no tool, command, plugin or macro does. Before
+  it is on, the app MUST show where the agent will be able to post and say that the person will not
+  see the messages before others do, that they carry the person's name, and that anything the agent
+  reads, private channels and text meant to steer it included, can end up there.
+- It never widens what the agent can reach. The channel still needs a read grant, and every other
+  refusal under "Sending" stays, encrypted conversations, direct messages and groups included.
+- Choosing channels covers those channels only. Letting the agent read another channel does not let it
+  post there. "Every channel it can read" includes private channels and channels added later, and the
+  app MUST say so.
+- The app asks as before when the text holds `@channel` or `@here`, and for each message once the
+  agent has posted 10 in the last 10 minutes without asking.
+- A project's setting covers the sessions the person starts in it and its teams' leads, for a lead's
+  reports too. It never covers a worker, which asks every time.
+- Turning it off, for one channel or for all, applies to the next call. So does taking the channel out
+  of what the agent can read.
+- The app answers the server's challenge itself, so the server and its audit log cannot tell such a
+  message from one the person confirmed. The record on the person's device MUST tell them apart.
+- The app MUST tell the person of each such message, with a way to open it and to have RIM ask again:
+  in the session that sent it, or in a notice when no session of RIM's did or it cannot tell which.
+- Turning reading off turns posting without asking off too, and a channel that leaves what the agent
+  can read leaves the chosen channels, so neither comes back on its own.
+- The message carries the same mark as any an agent posted. A client MUST NOT word the mark as the
+  person's approval of that message.
+- It is kept on this device, sealed with the account vault, and is not synced.
 
 ## Runs
 
@@ -197,7 +230,8 @@ project follows "Agents RIM starts" and these rules.
 
 - A started program has a separate paired identity in each project, with its own credential, grants
   and entries in the record. A session in the project MUST use that identity, also when it is
-  reopened or retried, and never the program's identity outside projects or in another project.
+  reopened or retried, and never the program's identity outside projects or in another project. A
+  team's leads and workers each have one of their own instead ("Agent teams").
 - Reading starts off. The person turns it on for the project, when they make it or later. While it
   is on, the project's identities have read grants for the project's channels and workspaces and for
   nothing else. While it is off they have none.
@@ -232,9 +266,9 @@ project follows "Agents RIM starts" and these rules.
 
 - A project's id, name, places and links are kept at the person's home server and sync between
   their devices (`docs/projects.md`).
-- Its folder, agent program and model, whether its agents may read, its handoff notes, its last
-  brief and its agent identities stay on the device, sealed with the account vault, and reach no
-  server.
+- Its folder, agent program and model, whether its agents may read, where they may post without
+  asking, its handoff notes, its last brief and its agent identities stay on the device, sealed with
+  the account vault, and reach no server.
 - A box for the project in the Home layout holds only the project's id (`docs/home-layout.md`).
 - The web app shows projects and everything but their agent parts (sessions, Wrap up, Brief me, the
   folder and the agent program), which need the desktop app.
@@ -378,8 +412,9 @@ otherwise.
   the branch and delete only the folder. The app acts only on a folder that it made for a worker or
   a lead, and only on that session's own `rim/` branch; a running worker or lead is stopped first,
   never cleaned up.
-- A worker reads RIM with its program's identity in the project, as any session there does. It
-  never gets the lead's tools, so a worker cannot start, reach or prompt another session.
+- A worker reads RIM with an identity of its own, made when it starts and disconnected when it ends,
+  with the project's read grants. It never gets the lead's tools, so a worker cannot start, reach or
+  prompt another session, and it never posts without asking.
 - The lead's task and messages become the worker's prompts, followed by the team's worker
   instructions and a request to end with a short report, both marked as added by the app. The
   worker's transcript MUST show which of its prompts came from the lead and which from the person.
@@ -405,7 +440,8 @@ otherwise.
   its own or none. Without one, what the workers did stays in the app, on the person's device.
 - With one, each of its leads can ask to post a report there. It goes through the same confirmation
   as any message an agent sends ("Sending"), so the person sees the whole text before their
-  teammates do.
+  teammates do, unless they let the project's agents post there without asking ("Posting without
+  asking").
 - The report channel needs reading turned on in the project, since sending needs a read grant.
 
 ### Stopping

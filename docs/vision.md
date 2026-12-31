@@ -70,7 +70,8 @@ These are the rules every agent feature is held to; `ROADMAP.md` says which exis
   model you chose. A local model keeps it on your machine; a cloud provider receives it. RIM cannot
   see or limit that step.
 - **A built-in change waits for a person.** A confirmation covers one call with its exact arguments
-  and expires.
+  and expires. The one exception is posting: you can let your agent post in channels you choose
+  without asking each time, and turn that off at any moment.
 - **An agent directs other agents only as a lead the person started.** In a project with agent
   teams turned on, a lead may start the agent programs the person allowed and give them tasks. It
   reaches only the workers it started, never answers their permission requests, and never gives

@@ -211,7 +211,9 @@ whose log forks is refused until an operator checks it out of band.
   is off until the person turns it on, with a warning that the text goes to the model provider,
   and every post there is confirmed. An outside agent connected to the desktop app runs only the
   built-ins the person approved for it, each call waits for the person's approval, and a
-  dangerous one is only proposed.
+  dangerous one is only proposed. The one exception is posting: in channels the person chose, the
+  app answers the server's challenge for it without asking, so there the person's choice of
+  channels is the limit ([agent data flow](specs/agent-data-flow-v1.md), "Posting without asking").
 - **Updates.** The desktop installs an update only when its minisign signature verifies against
   the key built into the app, and only after the user confirms the restart
   ([updater](../../rim-ui/docs/updater.md)). Release checksums are signed with cosign keyless,

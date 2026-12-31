@@ -11,7 +11,8 @@ In the demo, Codex uses the Kubernetes Pods plugin to find the startup error.
 
 RIM is built for small teams who want their conversations and coding agents in one place they
 control. The agent reads only the channels you allow and works in your project. RIM asks you to
-approve before it posts a reply. Agents are optional, and the server runs no AI model.
+approve before it posts a reply, except in channels where you let it post without asking. Agents
+are optional, and the server runs no AI model.
 
 The workspace is programmable, with a command palette, keybinds, macros that chain commands,
 pipelines that react to events, and client plugins that add panels and commands. Each person has
