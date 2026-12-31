@@ -21,6 +21,8 @@ tag `v<version>`, the version every crate in the workspace carries.
 
 ## [Unreleased]
 
+## [0.0.17] - 2026-12-31
+
 ### Added
 
 - Read receipts in one-to-one DMs, for clients that show whether a message was read:
@@ -1531,7 +1533,8 @@ tag `v<version>`, the version every crate in the workspace carries.
   volumes a root Caddy wrote keep working. `docker compose cp` into a container now fails;
   `docs/self-hosting.md` shows how to pass a file in instead.
 
-[Unreleased]: https://github.com/rim-platform/rim-server/compare/v0.0.16...HEAD
+[Unreleased]: https://github.com/rim-platform/rim-server/compare/v0.0.17...HEAD
+[0.0.17]: https://github.com/rim-platform/rim-server/compare/v0.0.16...v0.0.17
 [0.0.16]: https://github.com/rim-platform/rim-server/compare/v0.0.15...v0.0.16
 [0.0.15]: https://github.com/rim-platform/rim-server/compare/v0.0.14...v0.0.15
 [0.0.14]: https://github.com/rim-platform/rim-server/compare/v0.0.13...v0.0.14
