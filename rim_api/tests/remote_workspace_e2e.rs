@@ -2049,7 +2049,7 @@ async fn a_remote_person_joins_the_default_workspace_through_its_link_and_leaves
     let r = start(&r, open_registration).await;
     let hannah = sign_up(&h, "hannah", 1).await;
     let hugo = sign_up(&h, "hugo", 3).await;
-    let rita = sign_up(&r, "rita", 2).await;
+    let mut rita = sign_up(&r, "rita", 2).await;
     let hannah_id = user_id(&h, &hannah.principal()).await;
     h.db.execute_raw(Statement::from_sql_and_values(
         DbBackend::Postgres,
