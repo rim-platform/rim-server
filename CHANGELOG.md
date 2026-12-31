@@ -33,6 +33,8 @@ tag `v<version>`, the version every crate in the workspace carries.
   `read_receipts` (`docs/messaging.md`, `docs/specs/server-to-server-v1.md`).
 - Keybinds can name two more app commands, `workspace.toggle_agent_session` and
   `workspace.open_agent_sessions_menu`. No macro step can name them.
+- Keybinds can name the app command `agents.cancel_turn`, which cancels what the agent of the open
+  session is doing. No macro step can name it.
 
 ### Changed
 
