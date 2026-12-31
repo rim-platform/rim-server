@@ -29,8 +29,8 @@ pub struct KickMemberCmd {
     pub reason: Option<String>,
 }
 
-/// The caller leaves the workspace. Anyone but its Owner, outside the direct space and the
-/// server's default workspace.
+/// The caller leaves the workspace. Anyone but its Owner, outside the direct space; from the
+/// server's default workspace only a person of another server.
 #[derive(Debug, Clone, Copy)]
 pub struct LeaveWorkspaceCmd {
     pub actor: Actor,

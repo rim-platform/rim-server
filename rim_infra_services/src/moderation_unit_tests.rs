@@ -31,7 +31,7 @@ mod tests {
     use rim_core::server::model::ServerId;
     use rim_core::server_member::model::{ServerMember, ServerMemberId, ServerMemberRole};
     use rim_core::server_member::repository::MockServerMemberRepository;
-    use rim_core::user::model::{User, UserId};
+    use rim_core::user::model::{User, UserHandle, UserId};
     use rim_core::user::repository::MockUserRepository;
     use rim_services::audit::dto::{AuditLogEntryDto, AuditLogPage, ListAuditLogQuery};
     use rim_services::audit::service::AuditLogService;
@@ -141,7 +141,7 @@ mod tests {
             principal_id: None,
             deletion_scheduled_for: None,
             profile_locked_until: None,
-            handle: rim_core::user::model::UserHandle::Local,
+            handle: UserHandle::Local,
             is_bot: false,
         }
     }
@@ -201,6 +201,8 @@ mod tests {
         unknown_users: Vec<UserId>,
         /// Users whose account is a bot.
         bots: Vec<UserId>,
+        /// Users whose account is on another server.
+        remote_users: Vec<UserId>,
         /// What `count_author_channel_messages` answers.
         author_counts: AuthorChannelCounts,
         /// The channels holding the target's messages, each with its messages newest first;
@@ -235,6 +237,7 @@ mod tests {
                 direct_space: false,
                 unknown_users: Vec::new(),
                 bots: Vec::new(),
+                remote_users: Vec::new(),
                 author_counts: AuthorChannelCounts::default(),
                 author_channels: Vec::new(),
                 count_scopes: Arc::default(),
@@ -293,9 +296,18 @@ mod tests {
             let mut user_repo = MockUserRepository::new();
             let unknown = self.unknown_users.clone();
             let bots = self.bots.clone();
+            let remote_users = self.remote_users.clone();
             user_repo.expect_get_by_id().returning(move |id| {
                 Ok((!unknown.contains(&id)).then(|| User {
                     is_bot: bots.contains(&id),
+                    handle: if remote_users.contains(&id) {
+                        UserHandle::Home {
+                            username: "rita".to_string(),
+                            domain: "elsewhere.example".to_string(),
+                        }
+                    } else {
+                        UserHandle::Local
+                    },
                     ..user(id)
                 }))
             });
@@ -766,6 +778,21 @@ mod tests {
             .await
             .expect("another workspace is the default");
         assert_eq!(elsewhere.audited(), [audit_ids::LEAVE]);
+    }
+
+    #[tokio::test]
+    async fn a_person_from_another_server_leaves_the_default_workspace() {
+        let [member] = users();
+        let mut fx = Fx::new(&[(member, Member)]);
+        fx.remote_users = vec![member];
+        let svc = fx
+            .service(MockModerationRepository::new())
+            .with_default_workspace(Arc::new(default_workspace_at(fx.server_id)));
+        svc.leave(leave(&fx, member))
+            .await
+            .expect("they have no account here that belongs to it");
+        assert_eq!(fx.audited(), [audit_ids::LEAVE]);
+        assert_eq!(departures(&fx), [(member, Some("left".to_string()), None)]);
     }
 
     // ── ban ──────────────────────────────────────────────────────────────

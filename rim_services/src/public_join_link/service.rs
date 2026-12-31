@@ -35,8 +35,7 @@ pub trait PublicJoinLinkService: Send + Sync {
     /// The workspace's link, its settings and how it is used, for its Owner.
     ///
     /// # Errors
-    /// `Validation` for the direct space and the server's default workspace, `PermissionDenied`
-    /// unless the actor is the Owner.
+    /// `Validation` for the direct space, `PermissionDenied` unless the actor is the Owner.
     async fn public_join_link(
         &self,
         actor: Actor,

@@ -135,8 +135,9 @@ impl WorkspaceMembershipMutations {
     ///
     /// - `UNAUTHENTICATED`: no session.
     /// - `FORBIDDEN`: the caller is not a member.
-    /// - `VALIDATION`: the direct space, the server's default workspace, or the caller is the
-    ///   owner, who transfers ownership or deletes the workspace instead.
+    /// - `VALIDATION`: the direct space; the server's default workspace, for an account of this
+    ///   server; or the caller is the owner, who transfers ownership or deletes the workspace
+    ///   instead.
     async fn leave_workspace(&self, ctx: &Context<'_>, server_id: ID) -> Result<bool> {
         let actor = require_actor(ctx)?;
         ctx.data::<std::sync::Arc<dyn ModerationService>>()?

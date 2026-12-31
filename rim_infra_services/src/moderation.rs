@@ -33,7 +33,7 @@ use rim_core::repository::pagination::Page;
 use rim_core::server::model::ServerId;
 use rim_core::server_member::model::{ServerMember, ServerMemberRole};
 use rim_core::server_member::repository::ServerMemberRepository;
-use rim_core::user::model::UserId;
+use rim_core::user::model::{UserHandle, UserId};
 use rim_core::user::repository::UserRepository;
 use rim_services::audit::dto::{AuditLogEntryDto, AuditOutcome};
 use rim_services::audit::service::AuditLogService;
@@ -105,7 +105,7 @@ const MAX_REPORT_PAGE_LIMIT: u32 = 200;
 /// Why the Owner may not leave.
 const OWNER_CANNOT_LEAVE: &str =
     "the owner cannot leave a workspace; transfer ownership or delete the workspace first";
-/// Why nobody leaves the server's default workspace.
+/// Why an account of this server does not leave its default workspace.
 const DEFAULT_WORKSPACE_STAYS: &str =
     "you cannot leave this server's default workspace; every account here belongs to it";
 
@@ -965,6 +965,12 @@ impl ModerationService for DefaultModerationService {
         }
         if let Some(default_workspace) = &self.default_workspace
             && default_workspace.current().await? == Some(cmd.server_id)
+            && self
+                .repos
+                .user_repo
+                .get_by_id(cmd.actor.user_id)
+                .await?
+                .is_none_or(|user| matches!(user.handle, UserHandle::Local))
         {
             return Err(ServiceError::Validation(
                 DEFAULT_WORKSPACE_STAYS.to_string(),
@@ -1099,7 +1105,7 @@ impl ModerationService for DefaultModerationService {
             && let Some(default) = &self.default_workspace
             && default.current().await? == Some(cmd.server_id)
             && let Some(user) = repos.user_repo.get_by_id(cmd.user_id).await?
-            && matches!(user.handle, rim_core::user::model::UserHandle::Local)
+            && matches!(user.handle, UserHandle::Local)
         {
             if let Some(transaction_repos) = &transaction_repos {
                 restored = crate::default_workspace::join(

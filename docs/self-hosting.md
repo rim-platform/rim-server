@@ -697,8 +697,14 @@ most 50 members. Macros and pipelines there follow each member's share of
 `RIM_LIMIT_MACROS_PER_WORKSPACE` and `RIM_LIMIT_PIPELINES_PER_WORKSPACE` but no per-workspace
 cap, so a few accounts cannot fill it for everyone, and an account in probation creates none.
 `RIM_LIMIT_MEMBERS_PER_WORKSPACE` does not keep a new account out of the default workspace, but
-an invite to it still follows the cap. The workspace's channels are ordinary plaintext channels;
-DMs and encrypted groups are untouched, and other servers see an ordinary membership.
+an invite to it and its public link still follow the cap.
+
+People from other servers join the default workspace with an invite or through its public link,
+which its Owner turns on in the app (Settings → Workspace → Public link; `docs/messaging.md`,
+"Public join link and join requests"). They can leave it again; accounts of this server cannot.
+
+The workspace's channels are ordinary plaintext channels; DMs and encrypted groups are
+untouched, and other servers see an ordinary membership.
 
 ## Handles
 

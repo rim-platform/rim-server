@@ -379,10 +379,10 @@ their messages stay, and encrypted conversations they were in get their devices 
 (`MlsMembershipChanged`). It answers `true`. Members get `MemberLeft` with cause `left` and the
 caller's event stream for the workspace ends. Anyone but the owner may leave, guests included;
 the owner hands the workspace over or deletes it first (`VALIDATION`). Nobody leaves the direct
-space or the server's default workspace (`VALIDATION`); a non-member gets `FORBIDDEN`. Coming
-back takes a new invite or the public link. A person from another server leaves the same way,
-through their relay's forward path; the host ends their delegations and their relay ends the
-subscription.
+space, and no account of the server leaves its default workspace (`VALIDATION`); a non-member
+gets `FORBIDDEN`. Coming back takes a new invite or the public link. A person from another server
+leaves the same way, the default workspace included, through their relay's forward path; the host
+ends their delegations and their relay ends the subscription.
 
 `renameWorkspace(serverId, name)` is the owner's (`FORBIDDEN` for anyone else). The name follows
 `createServer`'s rules: trimmed, 1 to 128 characters (`VALIDATION`), and not the name of another
@@ -931,7 +931,7 @@ Refusals:
 | Case | Code |
 |---|---|
 | Not the Owner (settings, link, new token); not Owner or Moderator (requests) | `FORBIDDEN` |
-| The direct space or the server's default workspace; a role other than `MEMBER` or `GUEST` | `VALIDATION` |
+| The direct space; a role other than `MEMBER` or `GUEST` | `VALIDATION` |
 | Any invalid link: unknown, switched off, replaced, its workspace deleted | `NOT_FOUND`, message "not found" |
 | 20 failed lookups or joins from the address in ten minutes ("Limits") | `RATE_LIMITED` for an hour |
 | The caller is banned | `FORBIDDEN`, "you are banned from this workspace" |

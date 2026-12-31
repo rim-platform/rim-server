@@ -21,8 +21,8 @@ pub(crate) struct PublicJoinLinkQueries;
 #[Object]
 impl PublicJoinLinkQueries {
     /// The workspace's public link, its settings and how it is used, for its Owner (`FORBIDDEN`
-    /// for anyone else; `VALIDATION` for the direct space and the server's default workspace).
-    /// A workspace that never had a link answers with `enabled` false and a null `token`.
+    /// for anyone else; `VALIDATION` for the direct space). A workspace that never had a link
+    /// answers with `enabled` false and a null `token`.
     async fn public_join_link(&self, ctx: &Context<'_>, server_id: ID) -> Result<PublicJoinLink> {
         let actor = require_actor(ctx)?;
         let svc = ctx.data::<std::sync::Arc<dyn PublicJoinLinkService>>()?;

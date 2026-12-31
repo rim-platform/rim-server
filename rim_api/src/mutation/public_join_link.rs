@@ -18,8 +18,7 @@ impl PublicJoinLinkMutations {
     /// Change the workspace's public link: on or off, `mode`, `role` (`MEMBER` or `GUEST`) and
     /// `allowRemote`. Turning it on for the first time issues its token; turning it off makes
     /// every lookup of it answer `NOT_FOUND` until it is turned on again. Owner only
-    /// (`FORBIDDEN`); `VALIDATION` for the direct space, the server's default workspace and any
-    /// other role.
+    /// (`FORBIDDEN`); `VALIDATION` for the direct space and any other role.
     async fn update_public_join_link(
         &self,
         ctx: &Context<'_>,

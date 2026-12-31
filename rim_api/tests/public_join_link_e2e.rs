@@ -301,23 +301,25 @@ async fn the_owner_turns_the_link_on_and_reads_the_same_link_again() {
 }
 
 #[tokio::test]
-async fn the_direct_space_and_the_default_workspace_have_no_link() {
+async fn the_default_workspace_can_have_a_link_and_the_direct_space_has_none() {
     let ctx = TestCtx::new().await;
-    let ws = ctx.roles("nolink").await;
+    let ws = ctx.roles("default").await;
     let default_id: uuid::Uuid = ws.server_id.parse().expect("id");
     let schema = ctx.build_schema_with_default_workspace(
         default_id.into(),
         rim_services::auth::dto::RegistrationMode::InviteOnly,
     );
     let vars = json!({ "serverId": ws.server_id });
+    let data = exec_ok(&schema, ws.alice.request(LINK, vars)).await;
+    assert_eq!(data["link"]["enabled"], false, "off until turned on");
+    assert!(data["link"]["token"].is_null());
+    let turn_on = json!({ "input": { "serverId": ws.server_id, "enabled": true } });
     assert_eq!(
-        exec_err_code(&schema, ws.alice.request(LINK, vars.clone())).await,
-        "VALIDATION"
+        exec_err_code(&schema, ws.bob.request(UPDATE, turn_on.clone())).await,
+        "FORBIDDEN"
     );
-    assert_eq!(
-        exec_err_code(&schema, ws.alice.request(REISSUE, vars)).await,
-        "VALIDATION"
-    );
+    let data = exec_ok(&schema, ws.alice.request(UPDATE, turn_on)).await;
+    assert!(data["link"]["token"].is_string());
 
     let direct = ctx.create_server("direct-space").await;
     let (schema, _) = ctx.build_with_direct_space(direct.id);

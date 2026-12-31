@@ -222,6 +222,11 @@ waits in the recipient's request inbox, under its limits, until they accept it. 
 wants DMs from everyone here directly sets that for themself in the app; the Owner and
 Moderators' DMs arrive directly.
 
+New accounts here join it by themselves. For people whose account is on their own server, its
+Owner turns on the workspace's public link (Settings → Workspace → Public link), which the project
+site shows. Joins through the link follow `RIM_LIMIT_MEMBERS_PER_WORKSPACE` in `.env` and a signup
+does not, so a cap set there closes the link once the workspace has that many members.
+
 The file changes only through a release: each start applies it to the claimed workspace (new
 channels, topics, the name, the DM policy) and deletes nothing. A channel is renamed in the app
 first and then in the file. Ownership moves in the app.

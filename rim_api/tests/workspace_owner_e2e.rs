@@ -275,9 +275,9 @@ async fn a_member_leaves_and_loses_the_workspace_while_its_messages_stay() {
     );
 }
 
-/// Nobody leaves the server's default workspace.
+/// No account of the server leaves its default workspace.
 #[tokio::test]
-async fn nobody_leaves_the_default_workspace() {
+async fn no_account_of_the_server_leaves_the_default_workspace() {
     let ctx = TestCtx::new().await;
     let roles = ctx.roles("default").await;
     let workspace = roles.server_id.parse::<uuid::Uuid>().expect("server id");

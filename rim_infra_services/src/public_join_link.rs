@@ -35,7 +35,6 @@ use rim_core::user::model::UserId;
 use rim_core::user::repository::UserRepository;
 use rim_services::audit::service::AuditLogService;
 use rim_services::command::verb::TypedVerb;
-use rim_services::default_workspace::DefaultWorkspaceService;
 use rim_services::events::{EventObserver, Observers, WorkspaceEvent};
 use rim_services::limits::{InstanceLimits, ensure_below};
 use rim_services::public_join_link::dto::{
@@ -258,8 +257,6 @@ pub struct DefaultPublicJoinLinkService {
     link_base: String,
     /// The direct space, which has no link. `None` where no direct space is wired.
     direct_space_id: Option<ServerId>,
-    /// The server's default workspace, which has no link: every account joins it anyway.
-    default_workspace: Option<Arc<dyn DefaultWorkspaceService>>,
     limits: InstanceLimits,
     misses: Arc<LinkMissLimiter>,
     clock: Clock,
@@ -281,7 +278,6 @@ impl DefaultPublicJoinLinkService {
             link_key,
             link_base: link_base.trim_end_matches('/').to_string(),
             direct_space_id: None,
-            default_workspace: None,
             limits: InstanceLimits::default(),
             misses: Arc::default(),
             clock: Clock::default(),
@@ -301,11 +297,6 @@ impl DefaultPublicJoinLinkService {
 
     pub fn with_direct_space(mut self, direct_space_id: Option<ServerId>) -> Self {
         self.direct_space_id = direct_space_id;
-        self
-    }
-
-    pub fn with_default_workspace(mut self, service: Arc<dyn DefaultWorkspaceService>) -> Self {
-        self.default_workspace = Some(service);
         self
     }
 
@@ -366,8 +357,8 @@ impl DefaultPublicJoinLinkService {
         .await;
     }
 
-    /// The workspace's link for its Owner, after refusing the direct space, anyone but the
-    /// Owner, and the server's default workspace.
+    /// The workspace's link for its Owner, after refusing the direct space and anyone but the
+    /// Owner.
     async fn owner_link(
         &self,
         actor: Actor,
@@ -382,14 +373,6 @@ impl DefaultPublicJoinLinkService {
             .ok_or(ServiceError::PermissionDenied)?;
         if member.member_role != ServerMemberRole::Owner {
             return Err(ServiceError::PermissionDenied);
-        }
-        if let Some(default_workspace) = &self.default_workspace
-            && default_workspace.current().await? == Some(server_id)
-        {
-            return Err(ServiceError::Validation(
-                "the server's default workspace has no public link: every account joins it"
-                    .to_string(),
-            ));
         }
         Ok(self.repos.link_repo.link(server_id).await?)
     }
