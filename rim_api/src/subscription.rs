@@ -15,12 +15,23 @@ use crate::types::NotificationDueEvent;
 
 pub struct Subscription;
 
-/// Wrapper stream that calls `PresenceService::mark_offline` when dropped
-/// (i.e. when the WebSocket disconnects and the subscription stream ends).
+/// An event stream that counts as one of the user's open streams until it is dropped, when the
+/// subscription ends or the WebSocket disconnects. Their last one to close marks them offline.
 struct DisconnectGuardStream<S> {
     inner: Pin<Box<S>>,
     presence: Arc<dyn PresenceService>,
     user_id: UserId,
+}
+
+impl<S> DisconnectGuardStream<S> {
+    fn new(inner: S, presence: Arc<dyn PresenceService>, user_id: UserId) -> Self {
+        presence.stream_opened(user_id);
+        Self {
+            inner: Box::pin(inner),
+            presence,
+            user_id,
+        }
+    }
 }
 
 impl<S: Stream> Stream for DisconnectGuardStream<S> {
@@ -33,8 +44,8 @@ impl<S: Stream> Stream for DisconnectGuardStream<S> {
 
 impl<S> Drop for DisconnectGuardStream<S> {
     fn drop(&mut self) {
-        tracing::info!(user_id = %self.user_id, "WS subscription stream dropped, marking user offline");
-        self.presence.mark_offline(self.user_id);
+        tracing::debug!(user_id = %self.user_id, "workspace event stream closed");
+        self.presence.stream_closed(self.user_id);
     }
 }
 
@@ -241,12 +252,11 @@ impl Subscription {
             }
         };
 
-        // Wrap the stream so mark_offline is called when the client disconnects.
-        Ok(DisconnectGuardStream {
-            inner: Box::pin(inner),
-            presence: Arc::clone(presence),
-            user_id: actor,
-        })
+        Ok(DisconnectGuardStream::new(
+            inner,
+            Arc::clone(presence),
+            actor,
+        ))
     }
 
     /// The viewer's notifications from every workspace on this server, as they are stored: the

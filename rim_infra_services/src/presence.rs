@@ -2,6 +2,7 @@ use std::sync::Arc;
 
 use chrono::{DateTime, Utc};
 use dashmap::DashMap;
+use dashmap::mapref::entry::Entry;
 
 use rim_core::server::model::ServerId;
 use rim_core::user::model::UserId;
@@ -19,6 +20,8 @@ struct PresenceEntry {
 
 pub struct PresenceManager {
     states: DashMap<UserId, PresenceEntry>,
+    /// How many event streams each connected user has open.
+    streams: DashMap<UserId, usize>,
     observers: Arc<Observers>,
 }
 
@@ -35,6 +38,7 @@ impl PresenceManager {
     pub fn new(observers: Arc<Observers>) -> Self {
         Self {
             states: DashMap::new(),
+            streams: DashMap::new(),
             observers,
         }
     }
@@ -42,6 +46,8 @@ impl PresenceManager {
     /// Process a heartbeat from a client.
     /// Rate-limited: ignores heartbeats arriving < 10s from the previous one.
     /// Only accepts Online/Away — never Offline from clients.
+    /// A changed status is told to every workspace the user was named in, an unchanged one only to
+    /// a workspace they are named in for the first time.
     pub fn heartbeat(&self, user_id: UserId, workspace_id: ServerId, status: PresenceStatus) {
         // CSO: Only accept Online/Away from clients, never Offline.
         if status == PresenceStatus::Offline {
@@ -50,7 +56,7 @@ impl PresenceManager {
 
         let now = Utc::now();
 
-        let status_changed = if let Some(mut entry) = self.states.get_mut(&user_id) {
+        let told: Vec<ServerId> = if let Some(mut entry) = self.states.get_mut(&user_id) {
             // Rate limit: ignore heartbeat if < 10s since last.
             let elapsed = now
                 .signed_duration_since(entry.last_heartbeat_at)
@@ -65,11 +71,18 @@ impl PresenceManager {
             entry.remote = false;
 
             // Add workspace if not already tracked.
-            if !entry.workspace_ids.contains(&workspace_id) {
+            let first_named = !entry.workspace_ids.contains(&workspace_id);
+            if first_named {
                 entry.workspace_ids.push(workspace_id);
             }
 
-            old_status != status
+            if old_status != status {
+                entry.workspace_ids.clone()
+            } else if first_named {
+                vec![workspace_id]
+            } else {
+                Vec::new()
+            }
         } else {
             // New entry — always counts as a change (from implicit Offline).
             self.states.insert(
@@ -81,11 +94,11 @@ impl PresenceManager {
                     remote: false,
                 },
             );
-            true
+            vec![workspace_id]
         };
 
-        if status_changed {
-            self.emit_presence_changed(user_id, status, workspace_id);
+        for ws_id in told {
+            self.emit_presence_changed(user_id, status, ws_id);
         }
     }
 
@@ -102,8 +115,29 @@ impl PresenceManager {
             .collect()
     }
 
-    /// Mark a user as Offline. Called on WS disconnect.
-    pub fn mark_offline(&self, user_id: UserId) {
+    /// Counts a stream of the user's events that opened.
+    pub fn stream_opened(&self, user_id: UserId) {
+        *self.streams.entry(user_id).or_insert(0) += 1;
+    }
+
+    /// Counts a stream of the user's events that closed, and marks them offline when it was their
+    /// last one. A close without an open changes nothing.
+    pub fn stream_closed(&self, user_id: UserId) {
+        // The entry stays locked while the user is marked offline, so a stream that opens
+        // meanwhile comes after it.
+        let Entry::Occupied(mut open) = self.streams.entry(user_id) else {
+            return;
+        };
+        if *open.get() > 1 {
+            *open.get_mut() -= 1;
+            return;
+        }
+        self.mark_offline(user_id);
+        open.remove();
+    }
+
+    /// Mark a user as Offline in every workspace they were named in.
+    fn mark_offline(&self, user_id: UserId) {
         if let Some(mut entry) = self.states.get_mut(&user_id) {
             if entry.status == PresenceStatus::Offline {
                 return;
@@ -249,8 +283,12 @@ impl PresenceService for PresenceManager {
         self.get_workspace_presence(workspace_id)
     }
 
-    fn mark_offline(&self, user_id: UserId) {
-        self.mark_offline(user_id);
+    fn stream_opened(&self, user_id: UserId) {
+        self.stream_opened(user_id);
+    }
+
+    fn stream_closed(&self, user_id: UserId) {
+        self.stream_closed(user_id);
     }
 
     fn set_remote(&self, user_id: UserId, workspace_ids: Vec<ServerId>, online: bool) {
@@ -261,7 +299,38 @@ impl PresenceService for PresenceManager {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use rim_services::events::{NoopBroadcaster, Observers};
+    use std::sync::Mutex;
+
+    use rim_services::events::{Broadcaster, NoopBroadcaster, Observers};
+
+    /// Keeps the workspace and the status of each presence event, in order.
+    #[derive(Default)]
+    struct Told(Mutex<Vec<(ServerId, String)>>);
+
+    impl Broadcaster for Told {
+        fn broadcast(&self, event: WorkspaceEvent) {
+            if let WorkspaceEvent::PresenceChanged {
+                workspace_id,
+                status,
+                ..
+            } = event
+            {
+                self.0.lock().unwrap().push((workspace_id, status));
+            }
+        }
+    }
+
+    impl Told {
+        fn take(&self) -> Vec<(ServerId, String)> {
+            std::mem::take(&mut *self.0.lock().unwrap())
+        }
+    }
+
+    /// Makes the last heartbeat of `user_id` old enough for the next one to be taken.
+    fn pass_rate_limit(mgr: &PresenceManager, user_id: UserId) {
+        mgr.states.get_mut(&user_id).unwrap().last_heartbeat_at =
+            Utc::now() - chrono::Duration::seconds(HEARTBEAT_RATE_LIMIT_SECS);
+    }
 
     fn make_manager() -> PresenceManager {
         let broadcaster: Arc<dyn rim_services::events::Broadcaster> = Arc::new(NoopBroadcaster);
@@ -408,5 +477,55 @@ mod tests {
     fn mark_offline_for_unknown_user_is_noop() {
         let mgr = make_manager();
         mgr.mark_offline(UserId::new()); // should not panic
+    }
+
+    #[test]
+    fn only_the_last_stream_to_close_marks_the_user_offline() {
+        let mgr = make_manager();
+        let uid = UserId::new();
+        let ws = ServerId::new();
+        let status = |mgr: &PresenceManager| mgr.get_workspace_presence(ws)[0].status;
+        mgr.heartbeat(uid, ws, PresenceStatus::Online);
+
+        mgr.stream_opened(uid);
+        mgr.stream_opened(uid);
+        mgr.stream_closed(uid);
+        assert_eq!(status(&mgr), PresenceStatus::Online);
+        mgr.stream_closed(uid);
+        assert_eq!(status(&mgr), PresenceStatus::Offline);
+        assert!(mgr.streams.is_empty(), "nothing is kept for them");
+
+        pass_rate_limit(&mgr, uid);
+        mgr.heartbeat(uid, ws, PresenceStatus::Online);
+        mgr.stream_closed(uid);
+        assert_eq!(
+            status(&mgr),
+            PresenceStatus::Online,
+            "a close without an open changes nothing"
+        );
+    }
+
+    #[test]
+    fn a_changed_status_is_told_to_every_workspace_and_an_unchanged_one_to_a_new_one() {
+        let told = Arc::new(Told::default());
+        let mgr = PresenceManager::new(Arc::new(Observers::new(
+            Arc::clone(&told) as Arc<dyn Broadcaster>
+        )));
+        let uid = UserId::new();
+        let (ws1, ws2) = (ServerId::new(), ServerId::new());
+        let online = || PresenceStatus::Online.as_str().to_string();
+        let away = || PresenceStatus::Away.as_str().to_string();
+
+        mgr.heartbeat(uid, ws1, PresenceStatus::Online);
+        assert_eq!(told.take(), [(ws1, online())]);
+        pass_rate_limit(&mgr, uid);
+        mgr.heartbeat(uid, ws2, PresenceStatus::Online);
+        assert_eq!(told.take(), [(ws2, online())]);
+        pass_rate_limit(&mgr, uid);
+        mgr.heartbeat(uid, ws1, PresenceStatus::Online);
+        assert_eq!(told.take(), []);
+        pass_rate_limit(&mgr, uid);
+        mgr.heartbeat(uid, ws2, PresenceStatus::Away);
+        assert_eq!(told.take(), [(ws1, away()), (ws2, away())]);
     }
 }
