@@ -20,8 +20,10 @@ agents.send_conversation_to_cloud
 agents.send_message_to_cloud
 agents.start_lead_session
 agents.start_session
+agents.stop_background_command
 agents.stop_session
 agents.stop_team
+agents.toggle_background
 agents.wrap_up_project
 app.check_for_updates
 app.close_window
@@ -135,6 +137,7 @@ workspace.open_audit_log
 workspace.open_bots
 workspace.open_direct_messages
 workspace.open_home
+workspace.open_in_window
 workspace.open_join_requests
 workspace.open_message_requests
 workspace.open_projects

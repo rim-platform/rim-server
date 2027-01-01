@@ -37,6 +37,10 @@ tag `v<version>`, the version every crate in the workspace carries.
   `workspace.open_agent_sessions_menu`. No macro step can name them.
 - Keybinds can name the app command `agents.cancel_turn`, which cancels what the agent of the open
   session is doing. No macro step can name it.
+- Keybinds can name the app command `workspace.open_in_window`, which opens the conversation or the
+  agent session shown in a window of its own, and `agents.toggle_background` and
+  `agents.stop_background_command`, for what the open session's agent runs in the background. No macro
+  step can name the last two.
 
 ### Changed
 
