@@ -795,7 +795,8 @@ mod tests {
                 fn get_workspace_presence(&self, _: ServerId) -> Vec<UserPresence> {
                     self.0.clone()
                 }
-                fn mark_offline(&self, _: UserId) {}
+                fn stream_opened(&self, _: UserId) {}
+                fn stream_closed(&self, _: UserId) {}
             }
             DefaultNotificationJobs::new(
                 NotificationJobRepos {

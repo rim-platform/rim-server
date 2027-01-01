@@ -72,6 +72,9 @@ tag `v<version>`, the version every crate in the workspace carries.
 ### Fixed
 
 - Deleting an account also deletes its DM settings, which stayed behind with the emptied account.
+- A person is marked offline only when the last of their `workspaceEvents` subscriptions ends, and no
+  longer when any one of them does, as when one of two devices disconnects. Going online or away is
+  now told to every workspace their heartbeats named, and not only to the one in that heartbeat.
 
 ### Security
 
