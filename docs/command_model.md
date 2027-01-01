@@ -329,6 +329,7 @@ there.
 | `workspace.navigate_panel_right` | Focus the pane to the right | Navigation | |
 | `workspace.cycle_layout_preset` | Cycle layout preset | View | |
 | `workspace.toggle_zen_mode` | Toggle zen mode | View | |
+| `workspace.open_in_window` | Open in new window | View | Desktop only; the open conversation or agent session, in a small window of its own |
 | `workspace.back_to_workspace` | Back to workspace | Navigation | |
 | `workspace.cycle_display_density` | Cycle display density | View | |
 | `workspace.rename` | Rename workspace… | Workspace | Opens the rename dialog |
@@ -470,6 +471,8 @@ there.
 | `agents.start_session` | Start agent session… | Agents | Desktop only |
 | `agents.stop_session` | Stop agent session | Agents | Desktop only |
 | `agents.cancel_turn` | Cancel the agent's turn | Agents | Desktop only; ends what the open session's agent is doing and keeps the session |
+| `agents.toggle_background` | Show or hide background commands | Agents | Desktop only; the list of what the open session's agent runs in the background |
+| `agents.stop_background_command` | Stop background command… | Agents | Desktop only; goes to the open session's list, to stop one of them |
 | `agents.ask_about_message` | Ask agent about message… | Agents | Desktop only |
 | `agents.ask_about_conversation` | Ask agent about conversation… | Agents | Desktop only |
 | `agents.open_record` | What agents were given | Agents | Desktop only |
@@ -564,9 +567,10 @@ arguments it asks for when the macro runs (`ask`). The step's command is one of:
   `agents.refuse_pairing`, `agents.disconnect`, `agents.choose_reads`,
   `agents.choose_plugin_commands`, `agents.open_runs`, `agents.open_record`,
   `agents.clear_record`, `agents.connect_agent`, `agents.start_session`, `agents.stop_session`,
-  `agents.cancel_turn`, `agents.ask_about_message`, `agents.ask_about_conversation`,
-  `agents.brief_project`, `agents.wrap_up_project`, `agents.start_lead_session`,
-  `agents.stop_team`, `workspace.open_agent_sessions`, `workspace.open_agent_sessions_menu` and
+  `agents.cancel_turn`, `agents.toggle_background`, `agents.stop_background_command`,
+  `agents.ask_about_message`, `agents.ask_about_conversation`, `agents.brief_project`,
+  `agents.wrap_up_project`, `agents.start_lead_session`, `agents.stop_team`,
+  `workspace.open_agent_sessions`, `workspace.open_agent_sessions_menu` and
   `workspace.toggle_agent_session`
 - a plugin command, `plugin.<pluginId>.<command>`: the plugin id has at least three segments
   of ASCII letters, digits and hyphens (`specs/plugin-protocol-v1.md`, section 2), the command's
