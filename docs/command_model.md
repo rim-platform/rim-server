@@ -472,7 +472,7 @@ there.
 | `agents.stop_session` | Stop agent session | Agents | Desktop only |
 | `agents.cancel_turn` | Cancel the agent's turn | Agents | Desktop only; ends what the open session's agent is doing and keeps the session |
 | `agents.toggle_background` | Show or hide background commands | Agents | Desktop only; the list of what the open session's agent runs in the background |
-| `agents.stop_background_command` | Stop background command… | Agents | Desktop only; opens a picker of the open session's commands |
+| `agents.stop_background_command` | Stop background command… | Agents | Desktop only; goes to the open session's list, to stop one of them |
 | `agents.ask_about_message` | Ask agent about message… | Agents | Desktop only |
 | `agents.ask_about_conversation` | Ask agent about conversation… | Agents | Desktop only |
 | `agents.open_record` | What agents were given | Agents | Desktop only |
