@@ -21,7 +21,7 @@ tag `v<version>`, the version every crate in the workspace carries.
 
 ## [Unreleased]
 
-## [0.0.17] - 2026-12-31
+## [0.0.17] - 2027-01-02
 
 ### Added
 
