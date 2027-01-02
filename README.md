@@ -38,6 +38,10 @@ repository.
   plugins that run programs need the desktop app.
 - **Your own server:** [Run your own server](#run-your-own-server) below.
 
+An account on your own server can join the RIM community workspace too, without a second account:
+in the app, press **+** (**Add workspace**), choose **Join Existing** and paste
+`https://relay.rim-platform.org/join/rim_pjl_Oc-zE4sVSLeVtt5VAU7gnQ`.
+
 RIM is licensed under Apache-2.0 ([`LICENSE`](LICENSE)). It is an early pre-release, and nobody
 outside the project has reviewed its cryptography yet.
 
